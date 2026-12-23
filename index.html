@@ -213,7 +213,7 @@ footer a{color:var(--color-accent);text-decoration:none}
       </button>
       <button class="engine" type="button" data-engine="ltx" aria-pressed="false">
         <b>Hugging Face · LTX-2.3</b>
-        <span>لحد ١٠ ثواني · بياخد كوتة أقل من Wan</span>
+        <span>لحد ١٠ ثواني · بيحجز ١٥٠ ثانية من الكوتة</span>
       </button>
       <button class="engine" type="button" data-engine="agnes" aria-pressed="false">
         <b>Agnes · Video 2.5 Flash</b>
@@ -360,7 +360,7 @@ function setEngine(name, silent) {
   $("engineNote").textContent = state.engine === "hf"
     ? "Wan 2.2 بياخد أول صورة وآخر صورة ويرجّع مقطع لحد ٥.١ ثانية، مقاسه ٤٨٠×٤٨٠، ١٦ فريم في الثانية. أنضف واحد في التلاتة، بس بيحجز ١٨٠ ثانية من كوتتك في كل طلب."
     : (state.engine === "ltx"
-      ? "LTX-2.3 بياخد لحد ١٠ ثواني على ٢٤ فريم في الثانية، وبيحجز ٧٥ ثانية بس من الكوتة، يعني طلبات أكتر في اليوم. ساعات بيحط حاجات غريبة في الخلفية."
+      ? "LTX-2.3 بياخد لحد ١٠ ثواني على ٢٤ فريم في الثانية، وبيحجز ١٥٠ ثانية من الكوتة (Wan بيحجز ١٨٠)، يعني طلبات أكتر شوية في اليوم. ساعات بيحط حاجات غريبة في الخلفية."
       : "Agnes بياخد لحد ١٢ ثانية بس ساعات الطابور بيبقى مليان ويرجّع ٥٠٣.");
   renderDurations();
   updateGo();
@@ -728,7 +728,7 @@ function dataUrlToFile(dataUrl, name) {
 function hfFriendly(err) {
   var msg = (err && (err.message || String(err))) || "";
   if (/ZeroGPU|quota|runs limit/i.test(msg)) {
-    return "كوتة Hugging Face المجانية خلصت. الحساب المجاني بياخد ٥ دقايق في اليوم، وكل طلب على Wan بيحجز ١٨٠ ثانية منها. جرّب LTX (بيحجز ٧٥ ثانية بس) أو استنى لما الكوتة ترجع، أو حوّل على Agnes.";
+    return "كوتة Hugging Face المجانية خلصت. الحساب المجاني بياخد ٥ دقايق في اليوم، وكل طلب على Wan بيحجز ١٨٠ ثانية منها. جرّب LTX (بيحجز ١٥٠ ثانية) أو استنى لما الكوتة ترجع، أو حوّل على Agnes.";
   }
   if (/queue|busy|full/i.test(msg)) return "الـ Space مزنوق دلوقتي. جرّب تاني بعد دقيقة، أو حوّل على Agnes.";
   if (/Failed to fetch|NetworkError|network/i.test(msg)) return "الشبكة قطعت الطلب. اتأكد من النت وجرّب تاني.";
