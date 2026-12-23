@@ -133,7 +133,7 @@ textarea{min-height:104px;resize:vertical}
 .dur[aria-pressed=true]{background:var(--color-accent);border-color:var(--color-accent);color:#FFFCF6}
 
 /* engines */
-.engines{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)}
+.engines{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:var(--space-3)}
 @media(max-width:639px){.engines{grid-template-columns:1fr}}
 .engine{text-align:start;background:var(--color-bg-soft);border:1.5px solid var(--color-border);
   border-radius:var(--radius-md);padding:var(--space-4) var(--space-5);cursor:pointer;font-family:var(--font-body);
@@ -205,11 +205,15 @@ footer a{color:var(--color-accent);text-decoration:none}
 
   <section class="card" id="engineCard">
     <h2><span class="step">١</span>المحرّك</h2>
-    <p class="hint">اتنين مجانيين. لو واحد واقف في الطابور أو كوتته خلصت، حوّل على التاني.</p>
+    <p class="hint">تلاتة مجانيين. لو واحد واقف في الطابور أو كوتته خلصت، حوّل على التاني.</p>
     <div class="engines" id="engines">
       <button class="engine" type="button" data-engine="hf" aria-pressed="true">
         <b>Hugging Face · Wan 2.2</b>
         <span>الأول والمفضّل · لحد ٥ ثواني · بيشتغل بتوكن HF</span>
+      </button>
+      <button class="engine" type="button" data-engine="ltx" aria-pressed="false">
+        <b>Hugging Face · LTX-2.3</b>
+        <span>لحد ١٠ ثواني · بياخد كوتة أقل من Wan</span>
       </button>
       <button class="engine" type="button" data-engine="agnes" aria-pressed="false">
         <b>Agnes · Video 2.5 Flash</b>
@@ -329,7 +333,7 @@ var STORE_HF = "tomvideo.hf";
 var STORE_HIST = "tomvideo.history";
 var STORE_ENG = "tomvideo.engine";
 
-var DURS = { hf: [2, 3, 4, 5], agnes: [4, 5, 6, 8, 10, 12] };
+var DURS = { hf: [2, 3, 4, 5], ltx: [3, 4, 5, 6, 8, 10], agnes: [4, 5, 6, 8, 10, 12] };
 var AR = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
 function ar(n) {
   return String(n).split("").map(function (c) { return AR[+c] === undefined ? c : AR[+c]; }).join("");
@@ -341,7 +345,7 @@ var slotFirst = null, slotLast = null;
 
 /* ---------- engines ---------- */
 function setEngine(name, silent) {
-  state.engine = (name === "agnes") ? "agnes" : "hf";
+  state.engine = (name === "agnes" || name === "ltx") ? name : "hf";
   var list = DURS[state.engine];
   if (list.indexOf(Number(state.seconds)) < 0) state.seconds = state.engine === "hf" ? 4 : 5;
   [].forEach.call($("engines").querySelectorAll(".engine"), function (b) {
@@ -349,11 +353,15 @@ function setEngine(name, silent) {
   });
   $("hfKeyPanel").hidden = state.engine !== "hf";
   $("agnesKeyPanel").hidden = state.engine !== "agnes";
-  $("chipEngine").textContent = state.engine === "hf" ? "Wan 2.2 · Hugging Face" : "Agnes · Video 2.5 Flash";
-  $("chipDur").textContent = state.engine === "hf" ? "من ٢ لـ ٥ ثواني" : "من ٤ لـ ١٢ ثانية";
+  $("chipEngine").textContent = state.engine === "hf" ? "Wan 2.2 · Hugging Face"
+    : (state.engine === "ltx" ? "LTX-2.3 · Hugging Face" : "Agnes · Video 2.5 Flash");
+  $("chipDur").textContent = state.engine === "hf" ? "من ٢ لـ ٥ ثواني"
+    : (state.engine === "ltx" ? "من ٣ لـ ١٠ ثواني" : "من ٤ لـ ١٢ ثانية");
   $("engineNote").textContent = state.engine === "hf"
-    ? "Wan 2.2 بياخد أول صورة وآخر صورة ويرجّع مقطع لحد ٥.١ ثانية، مقاسه ٤٨٠×٤٨٠، ١٦ فريم في الثانية. التوكن اختياري بس بيفرق في الكوتة."
-    : "Agnes بياخد لحد ١٢ ثانية بس ساعات الطابور بيبقى مليان ويرجّع ٥٠٣.";
+    ? "Wan 2.2 بياخد أول صورة وآخر صورة ويرجّع مقطع لحد ٥.١ ثانية، مقاسه ٤٨٠×٤٨٠، ١٦ فريم في الثانية. أنضف واحد في التلاتة، بس بيحجز ١٨٠ ثانية من كوتتك في كل طلب."
+    : (state.engine === "ltx"
+      ? "LTX-2.3 بياخد لحد ١٠ ثواني على ٢٤ فريم في الثانية، وبيحجز ٧٥ ثانية بس من الكوتة، يعني طلبات أكتر في اليوم. ساعات بيحط حاجات غريبة في الخلفية."
+      : "Agnes بياخد لحد ١٢ ثانية بس ساعات الطابور بيبقى مليان ويرجّع ٥٠٣.");
   renderDurations();
   updateGo();
   if (!silent) { try { localStorage.setItem(STORE_ENG, state.engine); } catch (e) {} }
@@ -476,6 +484,7 @@ function readAndShrink(file, slot) {
       ctx.drawImage(img, 0, 0, tw, th);
       var data = canvas.toDataURL("image/jpeg", 0.92);
       slot.data = data;
+      slot.w = tw; slot.h = th;
       var imgEl = slot.el.querySelector("img");
       imgEl.src = data; imgEl.hidden = false;
       slot.el.classList.add("has-image");
@@ -679,6 +688,32 @@ async function runAgnes() {
 }
 
 /* ---------- Hugging Face ---------- */
+var SPACES = {
+  hf: {
+    id: "multimodalart/wan-2-2-first-last-frame",
+    url: "https://multimodalart-wan-2-2-first-last-frame.hf.space",
+    build: function (f1, f2, prompt, dur) {
+      return ["/generate_video", [f1, f2, prompt, HF_NEG, Math.min(5.1, dur), 8, 1.0, 1.0, 0, true]];
+    }
+  },
+  ltx: {
+    id: "linoyts/LTX-2-3-First-Last-Frame",
+    url: "https://linoyts-ltx-2-3-first-last-frame.hf.space",
+    build: function (f1, f2, prompt, dur) {
+      var box = ltxSize(slotFirst);
+      return ["/generate_video", [f1, f2, null, prompt, dur, false, 10, true, box.h, box.w]];
+    }
+  }
+};
+
+function ltxSize(slot) {
+  var w = slot.w || 1, h = slot.h || 1;
+  var r = w / h;
+  if (r > 1.2) return { w: 768, h: 512 };
+  if (r < 0.83) return { w: 512, h: 768 };
+  return { w: 768, h: 768 };
+}
+
 function dataUrlToFile(dataUrl, name) {
   var parts = dataUrl.split(",");
   var m = parts[0].match(/:(.*?);/);
@@ -693,39 +728,40 @@ function dataUrlToFile(dataUrl, name) {
 function hfFriendly(err) {
   var msg = (err && (err.message || String(err))) || "";
   if (/ZeroGPU|quota|runs limit/i.test(msg)) {
-    return "كوتة Hugging Face المجانية خلصت للنهارده. لو محطّتش توكن، حطّه من حسابك وبتاخد ٥ دقايق في اليوم بدل دقيقتين. الكوتة بترجع بعد ٢٤ ساعة من أول استخدام، أو حوّل على Agnes.";
+    return "كوتة Hugging Face المجانية خلصت. الحساب المجاني بياخد ٥ دقايق في اليوم، وكل طلب على Wan بيحجز ١٨٠ ثانية منها. جرّب LTX (بيحجز ٧٥ ثانية بس) أو استنى لما الكوتة ترجع، أو حوّل على Agnes.";
   }
   if (/queue|busy|full/i.test(msg)) return "الـ Space مزنوق دلوقتي. جرّب تاني بعد دقيقة، أو حوّل على Agnes.";
   if (/Failed to fetch|NetworkError|network/i.test(msg)) return "الشبكة قطعت الطلب. اتأكد من النت وجرّب تاني.";
   return "Hugging Face رجّع خطأ: " + msg;
 }
 
-async function runHF() {
+async function runSpace() {
   var mod;
   try {
-    mod = await import("./gradio-client.js");
+    mod = await import("./gradio-client.js?v=3");
   } catch (e) {
     throw new Error("ملف الاتصال بـ Hugging Face مش اتحمّل. اعمل تحديث للصفحة وجرّب تاني.");
   }
   var Client = mod.Client;
+  var spec = SPACES[state.engine] || SPACES.hf;
   setProgress(6, "بنتصل بـ Hugging Face…");
   var opts = { verbose: false };
   if (state.hfToken) opts.hf_token = state.hfToken;
   var client;
   try {
-    client = await Client.connect(SPACE, opts);
+    client = await Client.connect(spec.url, opts);
   } catch (e) {
     throw new Error(hfFriendly(e));
   }
   setProgress(12, "بنرفع الصورتين…");
   var f1 = dataUrlToFile(slotFirst.data, "first.jpg");
   var f2 = dataUrlToFile(slotLast.data, "last.jpg");
-  var dur = Math.min(5.1, Number(state.seconds) || 4);
+  var dur = Number(state.seconds) || 4;
   var prompt = $("prompt").value.trim() || "Natural continuous motion from the first frame to the last frame, static camera.";
-  var args = [f1, f2, prompt, HF_NEG, dur, 8, 1.0, 1.0, 0, true];
+  var call = spec.build(f1, f2, prompt, dur);
   var job;
   try {
-    job = client.submit("/generate_video", args);
+    job = client.submit(call[0], call[1]);
   } catch (e) {
     throw new Error(hfFriendly(e));
   }
@@ -766,7 +802,7 @@ async function runHF() {
   if (typeof fileObj === "string") url = fileObj;
   else if (fileObj) url = fileObj.url || fileObj.path || "";
   if (!url) throw new Error("مفيش رابط للفيديو في رد الـ Space. جرّب تاني.");
-  if (url.indexOf("http") !== 0) url = SPACE_URL + "/gradio_api/file=" + url;
+  if (url.indexOf("http") !== 0) url = spec.url + "/gradio_api/file=" + url;
 
   setProgress(96, "بنحمّل الفيديو…");
   var playUrl = url;
@@ -819,8 +855,8 @@ $("go").addEventListener("click", async function () {
   setAlert("");
   setProgress(2, "بيبدأ…");
   try {
-    if (state.engine === "hf") await runHF();
-    else await runAgnes();
+    if (state.engine === "agnes") await runAgnes();
+    else await runSpace();
   } catch (err) {
     if (err && err.message === "canceled") {
       setAlert("اتوقف. لو الفيديو كان اتولّد هتلاقيه في حسابك.", "warn");
