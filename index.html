@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>توم فيديو — ولّد فيديو من صورتين</title>
+<meta name="description" content="ارفع صورة أول المشهد وصورة آخره، وطلّع فيديو بينهم بموديل Agnes Video 2.5 Flash المجاني.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23A85B38'/%3E%3Cpath d='M12 9l11 7-11 7z' fill='%23FBF7EE'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --color-bg:#F7F1E6; --color-bg-soft:#FBF7EE; --color-surface:#FFFCF6;
+  --color-surface-warm:#F1E6D6; --color-surface-sunken:#EDE0CC;
+  --color-border:#E3D5BE; --color-border-strong:#CBB894;
+  --color-text:#2E2620; --color-text-secondary:#6F6257; --color-text-muted:#7D6F61;
+  --color-accent:#A85B38; --color-accent-hover:#8F4527; --color-accent-active:#7C3A21;
+  --color-accent-soft:#F3DDD0; --color-focus:#A85B38;
+  --color-success:#5F7350; --color-success-bg:#E7EBDD;
+  --color-error:#9E3D34; --color-error-bg:#F6E0DA;
+  --color-warning:#8A6428; --color-warning-bg:#F3E7C8;
+  --color-disabled-bg:#E8DDCC; --color-disabled-text:#A79A89;
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:20px;
+  --space-6:24px; --space-8:32px; --space-10:40px; --space-12:48px; --space-16:64px;
+  --radius-sm:12px; --radius-md:18px; --radius-lg:24px; --radius-card:28px; --radius-pill:999px;
+  --shadow-sm:0 1px 2px rgba(74,55,40,.05);
+  --shadow-md:0 12px 32px rgba(74,55,40,.08);
+  --shadow-lg:0 24px 64px rgba(74,55,40,.10);
+  --ease:cubic-bezier(.22,1,.36,1);
+  --font-head:"Readex Pro",system-ui,"Segoe UI",Tahoma,Arial,sans-serif;
+  --font-body:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,Arial,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0;padding:0}
+body{
+  background:var(--color-bg); color:var(--color-text); font-family:var(--font-body);
+  font-size:16px; line-height:28px; -webkit-font-smoothing:antialiased; overflow-x:hidden;
+}
+.bg-shape{position:fixed;z-index:0;pointer-events:none;opacity:.55}
+.bg-shape.s1{width:620px;height:620px;inset-block-start:-220px;inset-inline-end:-180px;
+  background:var(--color-bg-soft);border-radius:58% 42% 55% 45% / 48% 56% 44% 52%}
+.bg-shape.s2{width:520px;height:520px;inset-block-end:-240px;inset-inline-start:-160px;
+  background:var(--color-surface-warm);opacity:.45;border-radius:46% 54% 40% 60% / 55% 45% 55% 45%}
+.page{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:0 var(--space-8) var(--space-16)}
+@media(max-width:639px){.page{padding-inline:var(--space-5)}}
+
+/* header */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);
+  padding:var(--space-6) 0 var(--space-4)}
+.brand{display:flex;align-items:center;gap:var(--space-3);text-decoration:none;color:inherit}
+.brand-mark{width:44px;height:44px;border-radius:14px;background:var(--color-accent);
+  display:grid;place-items:center;box-shadow:var(--shadow-md)}
+.brand-mark svg{width:20px;height:20px}
+.brand-name{font-family:var(--font-head);font-weight:700;font-size:19px;line-height:24px}
+.brand-sub{font-size:12px;line-height:16px;color:var(--color-text-muted)}
+.top-link{font-size:14px;color:var(--color-text-secondary);text-decoration:none;
+  border-bottom:1px solid var(--color-border-strong);padding-bottom:1px}
+.top-link:hover{color:var(--color-accent)}
+
+/* hero */
+.hero{padding:var(--space-8) 0 var(--space-6)}
+.hero h1{font-family:var(--font-head);font-weight:700;font-size:38px;line-height:52px;margin:0 0 var(--space-4)}
+@media(max-width:639px){.hero h1{font-size:28px;line-height:40px}}
+.hero p{margin:0;max-width:640px;color:var(--color-text-secondary);font-size:17px;line-height:30px}
+.hero .chips{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-5)}
+.chip{font-size:13px;line-height:20px;padding:6px 14px;border-radius:var(--radius-pill);
+  background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text-secondary)}
+.chip.free{background:var(--color-success-bg);border-color:#CFD9BC;color:var(--color-success)}
+
+/* cards */
+.card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-card);
+  padding:var(--space-8);box-shadow:var(--shadow-md);margin-bottom:var(--space-6)}
+@media(max-width:639px){.card{padding:var(--space-5);border-radius:var(--radius-lg)}}
+.card h2{font-family:var(--font-head);font-weight:600;font-size:21px;line-height:30px;margin:0 0 var(--space-2)}
+.card .hint{margin:0 0 var(--space-5);color:var(--color-text-secondary);font-size:14px;line-height:24px}
+.step{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;
+  border-radius:9px;background:var(--color-accent-soft);color:var(--color-accent);
+  font-family:var(--font-mono);font-size:13px;font-weight:500;margin-inline-end:var(--space-2);vertical-align:middle}
+
+/* inputs */
+label.field-label{display:block;font-size:14px;font-weight:600;margin-bottom:var(--space-2);color:var(--color-text)}
+input[type=text],input[type=password],textarea{
+  width:100%;font-family:var(--font-body);font-size:15px;line-height:24px;color:var(--color-text);
+  background:var(--color-bg-soft);border:1px solid var(--color-border);border-radius:var(--radius-md);
+  padding:12px 16px;transition:border-color .18s var(--ease),box-shadow .18s var(--ease)}
+input:focus,textarea:focus{outline:none;border-color:var(--color-accent);
+  box-shadow:0 0 0 3px rgba(168,91,56,.14)}
+textarea{min-height:104px;resize:vertical}
+.key-row{display:flex;gap:var(--space-3);align-items:flex-start;flex-wrap:wrap}
+.key-row input{flex:1 1 260px}
+.help{font-size:13px;line-height:22px;color:var(--color-text-muted);margin-top:var(--space-3)}
+.help code{font-family:var(--font-mono);font-size:12px;background:var(--color-surface-warm);
+  padding:2px 6px;border-radius:6px;direction:ltr;display:inline-block}
+
+/* buttons */
+.btn{font-family:var(--font-body);font-size:15px;font-weight:600;line-height:24px;border-radius:var(--radius-pill);
+  padding:12px 26px;border:1px solid transparent;cursor:pointer;transition:background .18s var(--ease),transform .12s var(--ease),box-shadow .18s var(--ease);
+  display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);text-decoration:none}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--color-accent);color:#FFFCF6;box-shadow:var(--shadow-md)}
+.btn-primary:hover{background:var(--color-accent-hover)}
+.btn-primary:disabled{background:var(--color-disabled-bg);color:var(--color-disabled-text);cursor:not-allowed;box-shadow:none}
+.btn-ghost{background:var(--color-surface);border-color:var(--color-border-strong);color:var(--color-text)}
+.btn-ghost:hover{background:var(--color-surface-warm)}
+.btn-sm{padding:8px 16px;font-size:13px}
+
+/* dropzones */
+.frames{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4)}
+@media(max-width:639px){.frames{grid-template-columns:1fr}}
+.frame-slot{position:relative;border:1.5px dashed var(--color-border-strong);border-radius:var(--radius-lg);
+  background:var(--color-bg-soft);min-height:220px;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;padding:var(--space-4);cursor:pointer;overflow:hidden;
+  transition:border-color .18s var(--ease),background .18s var(--ease)}
+.frame-slot:hover,.frame-slot.drag{border-color:var(--color-accent);background:var(--color-surface-warm)}
+.frame-slot.has-image{border-style:solid;border-color:var(--color-border);padding:0}
+.frame-slot img{width:100%;height:220px;object-fit:contain;display:block;background:var(--color-surface-sunken)}
+.frame-slot .slot-title{font-weight:600;font-size:15px;margin-bottom:4px}
+.frame-slot .slot-hint{font-size:13px;color:var(--color-text-muted);line-height:22px}
+.frame-slot .slot-tag{position:absolute;inset-block-start:10px;inset-inline-start:10px;font-size:12px;
+  background:rgba(46,38,32,.62);color:#FFFCF6;border-radius:var(--radius-pill);padding:3px 12px;backdrop-filter:blur(4px)}
+.frame-slot .slot-clear{position:absolute;inset-block-start:8px;inset-inline-end:8px;width:30px;height:30px;
+  border-radius:50%;border:none;background:rgba(46,38,32,.62);color:#FFFCF6;font-size:16px;cursor:pointer;line-height:1}
+.frame-slot input[type=file]{display:none}
+
+/* controls row */
+.row{display:flex;gap:var(--space-4);flex-wrap:wrap;align-items:flex-end;margin-top:var(--space-5)}
+.durations{display:flex;gap:var(--space-2);flex-wrap:wrap}
+.dur{font-family:var(--font-mono);font-size:14px;padding:9px 16px;border-radius:var(--radius-pill);
+  border:1px solid var(--color-border);background:var(--color-bg-soft);color:var(--color-text-secondary);cursor:pointer}
+.dur[aria-pressed=true]{background:var(--color-accent);border-color:var(--color-accent);color:#FFFCF6}
+
+/* alerts */
+.alert{border-radius:var(--radius-md);padding:var(--space-4) var(--space-5);font-size:14px;line-height:24px;
+  margin-top:var(--space-5);border:1px solid transparent}
+.alert.error{background:var(--color-error-bg);border-color:#E8C3B9;color:var(--color-error)}
+.alert.warn{background:var(--color-warning-bg);border-color:#E4D3A6;color:var(--color-warning)}
+.alert.ok{background:var(--color-success-bg);border-color:#CFD9BC;color:var(--color-success)}
+.alert b{font-weight:600}
+
+/* progress */
+.progress{margin-top:var(--space-5)}
+.progress-bar{height:10px;border-radius:var(--radius-pill);background:var(--color-surface-sunken);overflow:hidden}
+.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--color-accent),#C9805A);
+  border-radius:var(--radius-pill);transition:width .5s var(--ease)}
+.progress-meta{display:flex;justify-content:space-between;font-size:13px;color:var(--color-text-secondary);
+  margin-top:var(--space-2);font-family:var(--font-mono)}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,252,246,.45);
+  border-top-color:#FFFCF6;border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* result */
+video{width:100%;border-radius:var(--radius-lg);background:#000;display:block}
+.result-actions{display:flex;gap:var(--space-3);flex-wrap:wrap;margin-top:var(--space-5)}
+
+/* history */
+.history{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:var(--space-4)}
+.hist-item{border:1px solid var(--color-border);border-radius:var(--radius-md);overflow:hidden;background:var(--color-bg-soft)}
+.hist-item video{height:180px;object-fit:cover;border-radius:0}
+.hist-meta{font-size:12px;color:var(--color-text-muted);padding:8px 10px;line-height:18px}
+
+footer{padding:var(--space-6) 0;text-align:center;color:var(--color-text-muted);font-size:13px;line-height:24px}
+footer a{color:var(--color-accent);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="bg-shape s1"></div><div class="bg-shape s2"></div>
+<div class="page">
+
+  <header class="topbar">
+    <a class="brand" href="./">
+      <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none"><path d="M8 5l11 7-11 7z" fill="#FBF7EE"/></svg></span>
+      <span>
+        <span class="brand-name">توم فيديو</span><br>
+        <span class="brand-sub">صورتين… فيديو بينهم</span>
+      </span>
+    </a>
+    <a class="top-link" href="https://platform.agnes-ai.com/settings/apiKeys" target="_blank" rel="noopener">مفاتيح Agnes</a>
+  </header>
+
+  <section class="hero">
+    <h1>ارفع أول صورة وآخر صورة… وطلّع فيديو بينهم</h1>
+    <p>الصفحة دي بتبعت صورتين لموديل <b>Agnes Video 2.5 Flash</b>: الصورة الأولى تبقى أول فريم، والتانية آخر فريم، والحركة في النص تتولّد لوحدها. الكاميرا واللون والحجم بيتبعوا صورتك، مش خيال الموديل.</p>
+    <div class="chips">
+      <span class="chip free">مجاني دلوقتي</span>
+      <span class="chip">من ٤ لـ ١٢ ثانية</span>
+      <span class="chip">720p</span>
+      <span class="chip">مقاس الفيديو على مقاس صورتك</span>
+    </div>
+  </section>
+
+  <section class="card" id="keyCard">
+    <h2><span class="step">١</span>مفتاح Agnes</h2>
+    <p class="hint">بيتحفظ في المتصفح بتاعك بس، ومش بيتبعت لأي حاجة غير سيرفر Agnes نفسه.</p>
+    <div class="key-row">
+      <input id="apiKey" type="password" placeholder="sk-..." autocomplete="off" spellcheck="false" dir="ltr">
+      <button class="btn btn-ghost btn-sm" id="saveKey" type="button">احفظ</button>
+      <button class="btn btn-ghost btn-sm" id="clearKey" type="button">امسح</button>
+    </div>
+    <p class="help">لو معندكش مفتاح: افتح <a href="https://platform.agnes-ai.com/settings/apiKeys" target="_blank" rel="noopener">platform.agnes-ai.com</a> ← Settings ← API Keys ← <code>Create new secret key</code> ← انسخ المفتاح اللي بيبدأ بـ <code>sk-</code> وحطه هنا.</p>
+    <div id="keyState" class="alert ok" hidden></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="step">٢</span>الصورتين</h2>
+    <p class="hint">نفس المقاس ونفس الخلفية في الاتنين = أنضف نتيجة. الصفحة بتصغّر الصور تلقائيًا قبل الإرسال.</p>
+    <div class="frames">
+      <div class="frame-slot" id="slotFirst" role="button" tabindex="0">
+        <span class="slot-tag">أول فريم</span>
+        <div class="slot-body">
+          <div class="slot-title">صورة البداية</div>
+          <div class="slot-hint">اضغط واختار صورة<br>أو اسحبها هنا</div>
+        </div>
+        <img alt="" hidden>
+        <button class="slot-clear" type="button" aria-label="امسح الصورة" hidden>×</button>
+        <input type="file" accept="image/*" id="fileFirst">
+      </div>
+      <div class="frame-slot" id="slotLast" role="button" tabindex="0">
+        <span class="slot-tag">آخر فريم</span>
+        <div class="slot-body">
+          <div class="slot-title">صورة النهاية</div>
+          <div class="slot-hint">اضغط واختار صورة<br>أو اسحبها هنا</div>
+        </div>
+        <img alt="" hidden>
+        <button class="slot-clear" type="button" aria-label="امسح الصورة" hidden>×</button>
+        <input type="file" accept="image/*" id="fileLast">
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="step">٣</span>الحركة والمدة</h2>
+    <p class="hint">اكتب اللي بيحصل بين الصورتين. الإنجليزي بيطلع أدق من العربي مع الموديل ده.</p>
+    <label class="field-label" for="prompt">وصف الحركة</label>
+    <textarea id="prompt" spellcheck="false" dir="auto">The character stays in the same spot and keeps its size, feet planted on the same line. Natural, continuous motion from the first pose to the last pose, same background, same lighting. Camera completely static: no zoom, no pan, no shake. No extra characters or objects appearing.</textarea>
+    <div class="row">
+      <div>
+        <label class="field-label">المدة</label>
+        <div class="durations" id="durations">
+          <button class="dur" type="button" data-sec="4" aria-pressed="false">٤ ث</button>
+          <button class="dur" type="button" data-sec="5" aria-pressed="true">٥ ث</button>
+          <button class="dur" type="button" data-sec="6" aria-pressed="false">٦ ث</button>
+          <button class="dur" type="button" data-sec="8" aria-pressed="false">٨ ث</button>
+          <button class="dur" type="button" data-sec="10" aria-pressed="false">١٠ ث</button>
+          <button class="dur" type="button" data-sec="12" aria-pressed="false">١٢ ث</button>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn btn-primary" id="go" type="button">ولّد الفيديو</button>
+      <button class="btn btn-ghost" id="cancel" type="button" hidden>وقف</button>
+    </div>
+    <div id="alertBox" class="alert error" hidden></div>
+  </section>
+
+  <section class="card" id="resultCard" hidden>
+    <h2>الفيديو</h2>
+    <div class="progress" id="progressWrap" hidden>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-meta"><span id="progressLabel">بيتحضّر…</span><span id="progressPct">0%</span></div>
+    </div>
+    <video id="resultVideo" controls playsinline hidden></video>
+    <div class="result-actions" id="resultActions" hidden>
+      <a class="btn btn-primary" id="openVideo" href="#" target="_blank" rel="noopener">افتح الفيديو</a>
+      <button class="btn btn-ghost" id="againBtn" type="button">ولّد واحد تاني</button>
+    </div>
+    <p class="help" id="resultHelp" hidden>لو التحميل مش بيشتغل من المتصفح، اضغط «افتح الفيديو» وبعدين اضغط مطوّل على الفيديو ← حفظ.</p>
+  </section>
+
+  <section class="card" id="historyCard" hidden>
+    <h2>آخر اللي عملته</h2>
+    <p class="hint">محفوظ في المتصفح بتاعك. لينكات الفيديو بتفضل شغالة على سيرفر Agnes.</p>
+    <div class="history" id="history"></div>
+  </section>
+
+  <footer>
+    الموديل مجاني دلوقتي من Agnes AI، والسيرفر ساعات بيبقى مزنوق فالطلب بيستنى في الطابور.<br>
+    الصفحة دي أداة شخصية لتامر — المفتاح بيفضل في جهازه.
+  </footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  var API_CREATE = "https://apihub.agnes-ai.com/v1/videos";
+  var API_POLL = "https://apihub.agnes-ai.com/agnesapi";
+  var MODEL = "agnes-video-2.5-flash";
+  var KEY_STORE = "tomvideo.key";
+  var HIST_STORE = "tomvideo.history";
+
+  var $ = function(id){ return document.getElementById(id); };
+  var state = { key:"", first:null, last:null, seconds:"5", busy:false, abort:false, videoId:null, timer:null };
+
+  /* ---------- key ---------- */
+  function loadKey(){
+    try{
+      var k = localStorage.getItem(KEY_STORE) || "";
+      if(k){ state.key = k; $("apiKey").value = k; showKeyOk(); }
+    }catch(e){}
+  }
+  function showKeyOk(){
+    var el = $("keyState");
+    el.hidden = false;
+    el.className = "alert ok";
+    el.textContent = "المفتاح متحفظ على الجهاز ده ✓";
+  }
+  function showKeyErr(msg){
+    var el = $("keyState");
+    el.hidden = false;
+    el.className = "alert error";
+    el.textContent = msg;
+  }
+  $("saveKey").addEventListener("click", function(){
+    var v = $("apiKey").value.trim();
+    if(!v){ showKeyErr("اكتب المفتاح الأول."); return; }
+    if(v.indexOf("sk-") !== 0){ showKeyErr("المفتاح بيبدأ بـ sk- — اتأكد إنك نسخته كامل."); return; }
+    state.key = v;
+    try{ localStorage.setItem(KEY_STORE, v); showKeyOk(); }
+    catch(e){ showKeyErr("المتصفح مش راضي يحفظ — المفتاح شغال في الجلسة دي بس."); }
+  });
+  $("clearKey").addEventListener("click", function(){
+    state.key = "";
+    $("apiKey").value = "";
+    try{ localStorage.removeItem(KEY_STORE); }catch(e){}
+    $("keyState").hidden = true;
+  });
+
+  /* ---------- images ---------- */
+  function readAndShrink(file, slot){
+    if(!file || !/^image\//.test(file.type)){ setAlert("الملف لازم يكون صورة."); return; }
+    var reader = new FileReader();
+    reader.onload = function(ev){
+      var img = new Image();
+      img.onload = function(){
+        var MAX = 1280, MIN = 256;
+        var w = img.naturalWidth, h = img.naturalHeight;
+        var scale = Math.min(1, MAX / Math.max(w, h));
+        var tw = Math.round(w * scale), th = Math.round(h * scale);
+        if(Math.min(tw, th) < MIN){
+          var up = MIN / Math.min(tw, th);
+          tw = Math.round(tw * up); th = Math.round(th * up);
+        }
+        var canvas = document.createElement("canvas");
+        canvas.width = tw; canvas.height = th;
+        var ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#000"; ctx.fillRect(0, 0, tw, th);
+        ctx.drawImage(img, 0, 0, tw, th);
+        var data = canvas.toDataURL("image/jpeg", 0.92);
+        slot.data = data;
+        var imgEl = slot.el.querySelector("img");
+        imgEl.src = data; imgEl.hidden = false;
+        slot.el.classList.add("has-image");
+        slot.el.querySelector(".slot-body").hidden = true;
+        slot.el.querySelector(".slot-clear").hidden = false;
+        slot.el.querySelector(".slot-tag").style.opacity = "1";
+        setAlert("");
+        updateGo();
+      };
+      img.onerror = function(){ setAlert("الصورة مش مقروءة — جرّب صورة تانية."); };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function makeSlot(slotEl, inputEl){
+    var slot = { el: slotEl, data: null };
+    slotEl.addEventListener("click", function(e){
+      if(e.target.classList.contains("slot-clear")) return;
+      inputEl.click();
+    });
+    slotEl.addEventListener("keydown", function(e){
+      if(e.key === "Enter" || e.key === " "){ e.preventDefault(); inputEl.click(); }
+    });
+    inputEl.addEventListener("change", function(){
+      if(inputEl.files && inputEl.files[0]) readAndShrink(inputEl.files[0], slot);
+    });
+    ["dragenter","dragover"].forEach(function(ev){
+      slotEl.addEventListener(ev, function(e){ e.preventDefault(); slotEl.classList.add("drag"); });
+    });
+    ["dragleave","drop"].forEach(function(ev){
+      slotEl.addEventListener(ev, function(e){ e.preventDefault(); slotEl.classList.remove("drag"); });
+    });
+    slotEl.addEventListener("drop", function(e){
+      var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if(f) readAndShrink(f, slot);
+    });
+    slotEl.querySelector(".slot-clear").addEventListener("click", function(e){
+      e.stopPropagation();
+      slot.data = null;
+      inputEl.value = "";
+      slotEl.classList.remove("has-image");
+      slotEl.querySelector("img").hidden = true;
+      slotEl.querySelector(".slot-body").hidden = false;
+      slotEl.querySelector(".slot-clear").hidden = true;
+      updateGo();
+    });
+    return slot;
+  }
+  var slotFirst = makeSlot($("slotFirst"), $("fileFirst"));
+  var slotLast  = makeSlot($("slotLast"),  $("fileLast"));
+
+  /* ---------- durations ---------- */
+  $("durations").addEventListener("click", function(e){
+    var b = e.target.closest(".dur");
+    if(!b) return;
+    state.seconds = b.getAttribute("data-sec");
+    [].forEach.call(this.querySelectorAll(".dur"), function(x){
+      x.setAttribute("aria-pressed", x === b ? "true" : "false");
+    });
+  });
+
+  function setAlert(msg, kind){
+    var box = $("alertBox");
+    if(!msg){ box.hidden = true; box.textContent = ""; return; }
+    box.hidden = false;
+    box.className = "alert " + (kind || "error");
+    box.innerHTML = msg;
+  }
+  function updateGo(){
+    var ok = state.key && slotFirst.data && slotLast.data && !state.busy;
+    $("go").disabled = !ok;
+  }
+  $("apiKey").addEventListener("input", function(){ state.key = this.value.trim(); updateGo(); });
+
+  /* ---------- history ---------- */
+  function loadHistory(){
+    var list = [];
+    try{ list = JSON.parse(localStorage.getItem(HIST_STORE) || "[]"); }catch(e){ list = []; }
+    return Array.isArray(list) ? list : [];
+  }
+  function renderHistory(){
+    var list = loadHistory();
+    var box = $("history");
+    box.innerHTML = "";
+    if(!list.length){ $("historyCard").hidden = true; return; }
+    $("historyCard").hidden = false;
+    list.slice(0, 12).forEach(function(item){
+      var d = document.createElement("div");
+      d.className = "hist-item";
+      var v = document.createElement("video");
+      v.src = item.url; v.muted = true; v.playsInline = true; v.preload = "metadata";
+      var m = document.createElement("div");
+      m.className = "hist-meta";
+      m.textContent = (item.when || "") + " · " + (item.seconds || "") + "ث";
+      d.appendChild(v); d.appendChild(m);
+      d.addEventListener("click", function(){ window.open(item.url, "_blank", "noopener"); });
+      box.appendChild(d);
+    });
+  }
+  function pushHistory(url, seconds){
+    var list = loadHistory();
+    list.unshift({ url: url, seconds: seconds, when: new Date().toLocaleString("ar-EG", { day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" }) });
+    try{ localStorage.setItem(HIST_STORE, JSON.stringify(list.slice(0, 20))); }catch(e){}
+    renderHistory();
+  }
+
+  /* ---------- errors ---------- */
+  function friendlyError(status, body){
+    var msg = "";
+    if(body){
+      if(body.message) msg = body.message;
+      else if(body.error && body.error.message) msg = body.error.message;
+      else if(body.detail) msg = typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail);
+      else if(body.code) msg = body.code;
+    }
+    if(status === 401) return "المفتاح مرفوض. اتأكد إنه صح وإنه من نفس الحساب، وبعدين احفظه تاني.";
+    if(status === 402) return "الحساب مش عنده رصيد للموديل ده. الموديل Flash مجاني، اتأكد إن الاسم مظبوط.";
+    if(status === 429) return "ضغط على الحساب (طلبات كتير). استنى دقيقة وجرّب تاني.";
+    if(status === 400){
+      if(/url/i.test(msg) && /(image|frame|fetch|download)/i.test(msg))
+        return "السيرفر مش قادر يقرا الصورة من الصيغة اللي اتبعتت: " + msg;
+      return "الطلب مرفوض: " + msg;
+    }
+    return "حصل خطأ (" + status + "): " + (msg || "من غير تفاصيل");
+  }
+
+  function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+
+  /* ---------- create task ---------- */
+  async function createTask(){
+    var payload = {
+      model: MODEL,
+      prompt: $("prompt").value.trim() || "Natural continuous motion from the first frame to the last frame, static camera.",
+      seconds: state.seconds,
+      mode: "keyframe",
+      size: "720P",
+      first_frame: slotFirst.data,
+      last_frame: slotLast.data
+    };
+    var delays = [4, 6, 8, 10, 12, 15, 20, 25, 30];
+    for(var attempt = 0; attempt <= delays.length; attempt++){
+      if(state.abort) throw new Error("canceled");
+      var res, body = null;
+      try{
+        res = await fetch(API_CREATE, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + state.key },
+          body: JSON.stringify(payload)
+        });
+      }catch(netErr){
+        throw new Error("الشبكة قطعت الطلب. اتأكد من النت وجرّب تاني.");
+      }
+      try{ body = await res.json(); }catch(e){ body = null; }
+      if(res.ok){
+        var vid = body && (body.video_id || (body.data && body.data.video_id) || body.id);
+        if(!vid) throw new Error("السيرفر قبِل الطلب بس مرجّعش رقم الفيديو. جرّب تاني.");
+        return vid;
+      }
+      if(res.status === 503 || (body && body.code === "video_queue_full")){
+        if(attempt >= delays.length) throw new Error("الطابور مزنوق من أكتر من ٣ دقايق. جرّب بعد شوية.");
+        var wait = delays[attempt];
+        setProgress(0, "السيرفر مزنوق — إعادة محاولة بعد " + wait + " ثانية (محاولة " + (attempt + 2) + ")");
+        $("progressWrap").hidden = false;
+        await sleep(wait * 1000);
+        continue;
+      }
+      throw new Error(friendlyError(res.status, body));
+    }
+  }
+
+  /* ---------- poll ---------- */
+  function setProgress(pct, label){
+    $("progressWrap").hidden = false;
+    $("progressFill").style.width = Math.max(2, Math.min(100, pct)) + "%";
+    $("progressPct").textContent = Math.round(pct) + "%";
+    if(label) $("progressLabel").textContent = label;
+  }
+
+  async function pollTask(videoId){
+    var started = Date.now();
+    var limit = 12 * 60 * 1000;
+    while(Date.now() - started < limit){
+      if(state.abort) throw new Error("canceled");
+      var url = API_POLL + "?video_id=" + encodeURIComponent(videoId) + "&model_name=" + MODEL;
+      var res, body = null;
+      try{
+        res = await fetch(url, { headers: { "Authorization": "Bearer " + state.key } });
+        body = await res.json();
+      }catch(e){ body = null; }
+      if(res && res.ok && body){
+        var st = (body.status || "").toLowerCase();
+        var pct = Number(body.progress || 0);
+        if(st === "completed"){
+          if(!body.url) throw new Error("خلص بس مفيش لينك فيديو. جرّب تاني.");
+          return body.url;
+        }
+        if(st === "failed"){
+          var m = body.error ? (body.error.message || JSON.stringify(body.error)) : "من غير تفاصيل";
+          throw new Error("السيرفر فشل في التوليد: " + m);
+        }
+        setProgress(pct, pct > 0 ? "بيتولّد… " + pct + "%" : "في الطابور…");
+      }else if(res && res.status === 401){
+        throw new Error("المفتاح مرفوض وسط الطلب. احفظه تاني.");
+      }
+      await sleep(2500);
+    }
+    throw new Error("خد أكتر من ١٢ دقيقة. جرّب مدة أقصر أو جرّب بعد شوية.");
+  }
+
+  /* ---------- run ---------- */
+  $("go").addEventListener("click", async function(){
+    if(state.busy) return;
+    if(!state.key){ setAlert("حط مفتاح Agnes الأول واحفظه."); return; }
+    if(!slotFirst.data || !slotLast.data){ setAlert("لازم صورتين: أول فريم وآخر فريم."); return; }
+    state.busy = true; state.abort = false;
+    updateGo();
+    $("go").innerHTML = '<span class="spin"></span> شغال…';
+    $("cancel").hidden = false;
+    $("resultCard").hidden = false;
+    $("resultVideo").hidden = true;
+    $("resultActions").hidden = true;
+    $("resultHelp").hidden = true;
+    setAlert("");
+    setProgress(3, "بنرفع الصورتين…");
+    try{
+      var vid = await createTask();
+      state.videoId = vid;
+      setProgress(8, "الفيديو في الطابور…");
+      var videoUrl = await pollTask(vid);
+      $("resultVideo").src = videoUrl;
+      $("resultVideo").hidden = false;
+      $("openVideo").href = videoUrl;
+      $("resultActions").hidden = false;
+      $("resultHelp").hidden = false;
+      setProgress(100, "خلص ✓");
+      pushHistory(videoUrl, state.seconds);
+    }catch(err){
+      if(err && err.message === "canceled"){
+        setAlert("اتوقف. لو الفيديو كان اتولّد هتلاقيه في Agnes.", "warn");
+      }else{
+        setAlert((err && err.message) || "حصل خطأ مش متوقع.");
+      }
+      $("progressWrap").hidden = true;
+    }finally{
+      state.busy = false;
+      state.abort = false;
+      $("go").textContent = "ولّد الفيديو";
+      $("cancel").hidden = true;
+      updateGo();
+    }
+  });
+  $("cancel").addEventListener("click", function(){ state.abort = true; $("cancel").hidden = true; });
+  $("againBtn").addEventListener("click", function(){ $("resultCard").hidden = true; window.scrollTo({ top: 0, behavior: "smooth" }); });
+
+  loadKey(); renderHistory(); updateGo();
+})();
+</script>
+</body>
+</html>
