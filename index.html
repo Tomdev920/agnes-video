@@ -766,6 +766,7 @@ async function runSpace() {
     throw new Error(hfFriendly(e));
   }
   state.job = job;
+  setProgress(15, "الطلب في طابور Hugging Face…");
   var out = null;
   try {
     for await (var msg of job) {
