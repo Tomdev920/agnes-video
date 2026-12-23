@@ -735,67 +735,132 @@ function hfFriendly(err) {
   return "Hugging Face رجّع خطأ: " + msg;
 }
 
+async function spaceFetch(url, opts) {
+  opts = opts || {};
+  var headers = opts.headers || {};
+  if (state.hfToken) headers["Authorization"] = "Bearer " + state.hfToken;
+  return fetch(url, { method: opts.method || "GET", headers: headers, body: opts.body });
+}
+
+async function uploadToSpace(base, file) {
+  var fd = new FormData();
+  fd.append("files", file, file.name || "frame.jpg");
+  var r = await spaceFetch(base + "/gradio_api/upload?upload_id=" + Math.random().toString(36).slice(2), { method: "POST", body: fd });
+  if (!r.ok) throw new Error("رفع الصورة فشل (" + r.status + "). جرّب تاني.");
+  var arr = await r.json();
+  if (!arr || !arr[0]) throw new Error("الرفع رجع من غير مسار ملف.");
+  return arr[0];
+}
+
 async function runSpace() {
-  var mod;
-  try {
-    mod = await import("./gradio-client.js?v=3");
-  } catch (e) {
-    throw new Error("ملف الاتصال بـ Hugging Face مش اتحمّل. اعمل تحديث للصفحة وجرّب تاني.");
-  }
-  var Client = mod.Client;
   var spec = SPACES[state.engine] || SPACES.hf;
+  var base = spec.url;
+
   setProgress(6, "بنتصل بـ Hugging Face…");
-  var opts = { verbose: false };
-  if (state.hfToken) opts.hf_token = state.hfToken;
-  var client;
+  var cfg;
   try {
-    client = await Client.connect(spec.url, opts);
+    var cr = await spaceFetch(base + "/config");
+    cfg = await cr.json();
   } catch (e) {
     throw new Error(hfFriendly(e));
   }
-  setProgress(12, "بنرفع الصورتين…");
+  var dep = (cfg.dependencies || []).filter(function (d) { return d.api_name === "generate_video"; })[0];
+  if (!dep) throw new Error("مش لاقي الدالة المطلوبة على الـ Space.");
+
+  setProgress(10, "بنرفع الصورتين…");
   var f1 = dataUrlToFile(slotFirst.data, "first.jpg");
   var f2 = dataUrlToFile(slotLast.data, "last.jpg");
   var dur = Number(state.seconds) || 4;
   var prompt = $("prompt").value.trim() || "Natural continuous motion from the first frame to the last frame, static camera.";
   var call = spec.build(f1, f2, prompt, dur);
-  var job;
+
+  var data = [];
+  for (var i = 0; i < call[1].length; i++) {
+    var a = call[1][i];
+    if (a instanceof File) {
+      var path = await uploadToSpace(base, a);
+      data.push({ path: path, meta: { _type: "gradio.FileData" } });
+    } else {
+      data.push(a);
+    }
+  }
+  if (state.abort) throw new Error("canceled");
+
+  var sh = "s" + Math.random().toString(36).slice(2, 12);
+  setProgress(16, "بنبعت الطلب…");
+  var jr;
   try {
-    job = client.submit(call[0], call[1]);
+    jr = await spaceFetch(base + "/gradio_api/queue/join", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ data: data, event_data: null, fn_index: dep.id, trigger_id: null, session_hash: sh })
+    });
   } catch (e) {
     throw new Error(hfFriendly(e));
   }
-  state.job = job;
-  setProgress(15, "الطلب في طابور Hugging Face…");
-  var out = null;
+  if (!jr.ok) throw new Error("الـ Space رفض الطلب (" + jr.status + ").");
+
+  setProgress(18, "الطلب في طابور Hugging Face…");
+  var ctrl = new AbortController();
+  state.job = { ctrl: ctrl };
+  var resp;
   try {
-    for await (var msg of job) {
-      if (state.abort) { try { job.cancel(); } catch (e) {} throw new Error("canceled"); }
-      if (!msg) continue;
-      if (msg.type === "status") {
-        if (msg.stage === "pending") {
-          var pos = (msg.position != null) ? msg.position : msg.rank;
-          setProgress(14, pos != null && pos > 0 ? ("في الطابور… " + pos + " قدامك") : "في الطابور…");
-        } else if (msg.stage === "generating") {
-          var pct = 0, desc = "بيتولّد…";
-          var pd = msg.progress_data;
-          if (pd && pd.length) {
-            pct = Number(pd[0].progress || 0);
-            if (pct <= 1) pct = pct * 100;
-            if (pd[0].desc) desc = pd[0].desc;
+    resp = await fetch(base + "/gradio_api/queue/data?session_hash=" + sh, { signal: ctrl.signal });
+  } catch (e) {
+    state.job = null;
+    throw new Error(hfFriendly(e));
+  }
+  if (!resp.ok || !resp.body) {
+    state.job = null;
+    throw new Error("مش قادر أتابع الطلب (" + resp.status + ").");
+  }
+
+  var reader = resp.body.getReader();
+  var dec = new TextDecoder();
+  var buf = "";
+  var out = null;
+  var finished = false;
+  try {
+    while (!finished) {
+      if (state.abort) throw new Error("canceled");
+      var chunk = await reader.read();
+      if (chunk.done) break;
+      buf += dec.decode(chunk.value, { stream: true });
+      var parts = buf.split("\n\n");
+      buf = parts.pop();
+      for (var k = 0; k < parts.length; k++) {
+        var line = parts[k].trim();
+        if (line.indexOf("data:") !== 0) continue;
+        var m;
+        try { m = JSON.parse(line.slice(5).trim()); } catch (e) { continue; }
+        if (m.msg === "estimation") {
+          var rank = Number(m.rank || 0);
+          setProgress(18, rank > 0 ? ("في الطابور… " + rank + " قدامك") : "وصل الطابور، مستنيين GPU…");
+        } else if (m.msg === "process_starts") {
+          setProgress(25, "بيتولّد…");
+        } else if (m.msg === "progress" && m.progress_data && m.progress_data.length) {
+          var pr = Number(m.progress_data[0].progress || 0);
+          if (pr <= 1) pr = pr * 100;
+          setProgress(Math.max(25, Math.min(95, pr)), m.progress_data[0].desc || "بيتولّد…");
+        } else if (m.msg === "queue_full") {
+          throw new Error("طابور الـ Space مليان دلوقتي. جرّب تاني بعد شوية أو حوّل على محرّك تاني.");
+        } else if (m.msg === "process_completed") {
+          finished = true;
+          if (m.success === false || (m.output && m.output.error)) {
+            var em = (m.output && m.output.error) || m.message || "خطأ من الـ Space";
+            throw new Error(hfFriendly(new Error(String(em))));
           }
-          setProgress(Math.max(20, Math.min(95, pct || 20)), desc);
+          out = m.output && m.output.data;
+        } else if (m.msg === "close_stream") {
+          finished = true;
         }
       }
-      if (msg.type === "data" && msg.data) out = msg.data;
-      if (msg.type === "error") throw new Error(msg.message || "خطأ من الـ Space");
     }
-  } catch (e) {
-    if (e && e.message === "canceled") throw e;
-    throw new Error(hfFriendly(e));
   } finally {
+    try { ctrl.abort(); } catch (e) {}
     state.job = null;
   }
+
   if (!out || !out[0]) throw new Error("خلص من غير ما يرجّع فيديو. جرّب تاني.");
   var first = out[0];
   var fileObj = first.video || first;
@@ -803,13 +868,12 @@ async function runSpace() {
   if (typeof fileObj === "string") url = fileObj;
   else if (fileObj) url = fileObj.url || fileObj.path || "";
   if (!url) throw new Error("مفيش رابط للفيديو في رد الـ Space. جرّب تاني.");
-  if (url.indexOf("http") !== 0) url = spec.url + "/gradio_api/file=" + url;
+  if (url.indexOf("http") !== 0) url = base + "/gradio_api/file=" + url;
 
   setProgress(96, "بنحمّل الفيديو…");
   var playUrl = url;
-  var headers = state.hfToken ? { "Authorization": "Bearer " + state.hfToken } : undefined;
   try {
-    var r = await fetch(url, headers ? { headers: headers } : undefined);
+    var r = await fetch(url);
     if (r.ok) {
       var blob = await r.blob();
       if (blob && blob.size > 1000) {
@@ -875,7 +939,7 @@ $("go").addEventListener("click", async function () {
 });
 $("cancel").addEventListener("click", function () {
   state.abort = true;
-  try { if (state.job) state.job.cancel(); } catch (e) {}
+  try { if (state.job && state.job.ctrl) state.job.ctrl.abort(); } catch (e) {}
   $("cancel").hidden = true;
 });
 $("againBtn").addEventListener("click", function () { $("resultCard").hidden = true; window.scrollTo({ top: 0, behavior: "smooth" }); });
