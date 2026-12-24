@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>توم فيديو — ولّد فيديو من صورتين</title>
-<meta name="description" content="ارفع صورة أول المشهد وصورة آخره، وطلّع فيديو بينهم. محرّكين مجانيين: Wan 2.2 على Hugging Face و Agnes Video 2.5 Flash.">
+<meta name="description" content="ارفع صورة أول المشهد وصورة آخره، وطلّع فيديو بينهم بموديل Agnes Video 2.5 Flash المجاني.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23A85B38'/%3E%3Cpath d='M12 9l11 7-11 7z' fill='%23FBF7EE'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -125,24 +125,18 @@ textarea{min-height:104px;resize:vertical}
   border-radius:50%;border:none;background:rgba(46,38,32,.62);color:#FFFCF6;font-size:16px;cursor:pointer;line-height:1}
 .frame-slot input[type=file]{display:none}
 
+details.links{margin-top:var(--space-4);border-top:1px solid var(--color-border);padding-top:var(--space-4)}
+details.links summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--color-accent);list-style:none}
+details.links summary::-webkit-details-marker{display:none}
+details.links summary::before{content:"＋ ";font-weight:700}
+details.links[open] summary::before{content:"－ "}
+
 /* controls row */
 .row{display:flex;gap:var(--space-4);flex-wrap:wrap;align-items:flex-end;margin-top:var(--space-5)}
 .durations{display:flex;gap:var(--space-2);flex-wrap:wrap}
 .dur{font-family:var(--font-mono);font-size:14px;padding:9px 16px;border-radius:var(--radius-pill);
   border:1px solid var(--color-border);background:var(--color-bg-soft);color:var(--color-text-secondary);cursor:pointer}
 .dur[aria-pressed=true]{background:var(--color-accent);border-color:var(--color-accent);color:#FFFCF6}
-
-/* engines */
-.engines{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:var(--space-3)}
-@media(max-width:639px){.engines{grid-template-columns:1fr}}
-.engine{text-align:start;background:var(--color-bg-soft);border:1.5px solid var(--color-border);
-  border-radius:var(--radius-md);padding:var(--space-4) var(--space-5);cursor:pointer;font-family:var(--font-body);
-  color:var(--color-text);transition:border-color .18s var(--ease),background .18s var(--ease)}
-.engine:hover{border-color:var(--color-border-strong)}
-.engine b{display:block;font-size:16px;font-weight:600;line-height:24px}
-.engine span{display:block;font-size:13px;line-height:20px;color:var(--color-text-muted);margin-top:2px}
-.engine[aria-pressed=true]{border-color:var(--color-accent);background:var(--color-accent-soft)}
-.engine[aria-pressed=true] span{color:var(--color-accent-active)}
 
 /* alerts */
 .alert{border-radius:var(--radius-md);padding:var(--space-4) var(--space-5);font-size:14px;line-height:24px;
@@ -189,63 +183,30 @@ footer a{color:var(--color-accent);text-decoration:none}
         <span class="brand-sub">صورتين… فيديو بينهم</span>
       </span>
     </a>
-    <a class="top-link" href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener">توكن Hugging Face</a>
+    <a class="top-link" href="https://platform.agnes-ai.com/settings/apiKeys" target="_blank" rel="noopener">مفاتيح Agnes</a>
   </header>
 
   <section class="hero">
     <h1>ارفع أول صورة وآخر صورة… وطلّع فيديو بينهم</h1>
-    <p>الصفحة دي بتاخد صورتين: الأولى أول فريم، والتانية آخر فريم، والحركة في النص تتولّد لوحدها. فيه محرّكين مجانيين جواها: <b>Wan 2.2</b> على Hugging Face، و<b>Agnes Video 2.5 Flash</b>. الكاميرا واللون والحجم بيتبعوا صورتك، مش خيال الموديل.</p>
+    <p>الصفحة دي بتبعت صورتين لموديل <b>Agnes Video 2.5 Flash</b>: الصورة الأولى تبقى أول فريم، والتانية آخر فريم، والحركة في النص تتولّد لوحدها. الكاميرا واللون والحجم بيتبعوا صورتك، مش خيال الموديل.</p>
     <div class="chips">
-      <span class="chip free">مجاني</span>
-      <span class="chip" id="chipDur">من ٢ لـ ٥ ثواني</span>
-      <span class="chip" id="chipEngine">Wan 2.2 · Hugging Face</span>
+      <span class="chip free">مجاني دلوقتي</span>
+      <span class="chip">من ٤ لـ ١٢ ثانية</span>
+      <span class="chip">720p</span>
       <span class="chip">مقاس الفيديو على مقاس صورتك</span>
     </div>
   </section>
 
-  <section class="card" id="engineCard">
-    <h2><span class="step">١</span>المحرّك</h2>
-    <p class="hint">تلاتة مجانيين. لو واحد واقف في الطابور أو كوتته خلصت، حوّل على التاني.</p>
-    <div class="engines" id="engines">
-      <button class="engine" type="button" data-engine="hf" aria-pressed="true">
-        <b>Hugging Face · Wan 2.2</b>
-        <span>الأول والمفضّل · لحد ٥ ثواني · بيشتغل بتوكن HF</span>
-      </button>
-      <button class="engine" type="button" data-engine="ltx" aria-pressed="false">
-        <b>Hugging Face · LTX-2.3</b>
-        <span>لحد ١٠ ثواني · بيحجز ١٥٠ ثانية من الكوتة</span>
-      </button>
-      <button class="engine" type="button" data-engine="agnes" aria-pressed="false">
-        <b>Agnes · Video 2.5 Flash</b>
-        <span>لحد ١٢ ثانية · ساعات الطابور بيبقى مليان</span>
-      </button>
-    </div>
-    <div id="engineNote" class="help"></div>
-  </section>
-
   <section class="card" id="keyCard">
-    <div id="hfKeyPanel">
-      <h2><span class="step">٢</span>توكن Hugging Face</h2>
-      <p class="hint">مجاني. بيتحفظ في المتصفح بتاعك بس، ومش بيتبعت لحاجة غير Hugging Face نفسها.</p>
-      <div class="key-row">
-        <input id="hfToken" type="password" placeholder="hf_..." autocomplete="off" spellcheck="false" dir="ltr">
-        <button class="btn btn-ghost btn-sm" id="saveHf" type="button">احفظ</button>
-        <button class="btn btn-ghost btn-sm" id="clearHf" type="button">امسح</button>
-      </div>
-      <p class="help">من غير توكن الصفحة شغالة، بس كوتتك بتخلص بسرعة (دقيقتين في اليوم = فيديو أو اتنين). بالتوكن بتاخد ٥ دقايق في اليوم، والفيديو الواحد بياخد حوالي ١٦ ثانية. اعمل واحد Read من <a href="https://huggingface.co/settings/tokens/new?tokenType=read&amp;name=toma-video" target="_blank" rel="noopener">huggingface.co/settings/tokens</a> والصقه هنا.</p>
-      <div id="hfState" class="alert ok" hidden></div>
+    <h2><span class="step">١</span>مفتاح Agnes</h2>
+    <p class="hint">بيتحفظ في المتصفح بتاعك بس، ومش بيتبعت لأي حاجة غير سيرفر Agnes نفسه.</p>
+    <div class="key-row">
+      <input id="apiKey" type="password" placeholder="sk-..." autocomplete="off" spellcheck="false" dir="ltr">
+      <button class="btn btn-ghost btn-sm" id="saveKey" type="button">احفظ</button>
+      <button class="btn btn-ghost btn-sm" id="clearKey" type="button">امسح</button>
     </div>
-    <div id="agnesKeyPanel" hidden>
-      <h2><span class="step">٢</span>مفتاح Agnes</h2>
-      <p class="hint">بيتحفظ في المتصفح بتاعك بس، ومش بيتبعت لأي حاجة غير سيرفر Agnes نفسه.</p>
-      <div class="key-row">
-        <input id="apiKey" type="password" placeholder="sk-..." autocomplete="off" spellcheck="false" dir="ltr">
-        <button class="btn btn-ghost btn-sm" id="saveKey" type="button">احفظ</button>
-        <button class="btn btn-ghost btn-sm" id="clearKey" type="button">امسح</button>
-      </div>
-      <p class="help">لو معندكش مفتاح: افتح <a href="https://platform.agnes-ai.com/settings/apiKeys" target="_blank" rel="noopener">platform.agnes-ai.com</a> ← Settings ← API Keys ← <code>Create new secret key</code> ← انسخ المفتاح اللي بيبدأ بـ <code>sk-</code> وحطه هنا.</p>
-      <div id="keyState" class="alert ok" hidden></div>
-    </div>
+    <p class="help">لو معندكش مفتاح: افتح <a href="https://platform.agnes-ai.com/settings/apiKeys" target="_blank" rel="noopener">platform.agnes-ai.com</a> ← Settings ← API Keys ← <code>Create new secret key</code> ← انسخ المفتاح اللي بيبدأ بـ <code>sk-</code> وحطه هنا.</p>
+    <div id="keyState" class="alert ok" hidden></div>
   </section>
 
   <section class="card">
@@ -273,6 +234,14 @@ footer a{color:var(--color-accent);text-decoration:none}
         <input type="file" accept="image/*" id="fileLast">
       </div>
     </div>
+    <details class="links">
+      <summary>أو حط لينك الصور بدل ما ترفعها</summary>
+      <p class="help">لو الرفع اترفض من السيرفر، حط لينك مباشر للصورة (بيبدأ بـ https وبيفتح من غير تسجيل دخول).</p>
+      <label class="field-label" for="linkFirst">لينك صورة البداية</label>
+      <input id="linkFirst" type="text" dir="ltr" placeholder="https://..." autocomplete="off" spellcheck="false">
+      <label class="field-label" for="linkLast" style="margin-top:12px">لينك صورة النهاية</label>
+      <input id="linkLast" type="text" dir="ltr" placeholder="https://..." autocomplete="off" spellcheck="false">
+    </details>
   </section>
 
   <section class="card">
@@ -283,7 +252,14 @@ footer a{color:var(--color-accent);text-decoration:none}
     <div class="row">
       <div>
         <label class="field-label">المدة</label>
-        <div class="durations" id="durations"></div>
+        <div class="durations" id="durations">
+          <button class="dur" type="button" data-sec="4" aria-pressed="false">٤ ث</button>
+          <button class="dur" type="button" data-sec="5" aria-pressed="true">٥ ث</button>
+          <button class="dur" type="button" data-sec="6" aria-pressed="false">٦ ث</button>
+          <button class="dur" type="button" data-sec="8" aria-pressed="false">٨ ث</button>
+          <button class="dur" type="button" data-sec="10" aria-pressed="false">١٠ ث</button>
+          <button class="dur" type="button" data-sec="12" aria-pressed="false">١٢ ث</button>
+        </div>
       </div>
     </div>
     <div class="row">
@@ -302,7 +278,6 @@ footer a{color:var(--color-accent);text-decoration:none}
     <video id="resultVideo" controls playsinline hidden></video>
     <div class="result-actions" id="resultActions" hidden>
       <a class="btn btn-primary" id="openVideo" href="#" target="_blank" rel="noopener">افتح الفيديو</a>
-      <a class="btn btn-ghost" id="downloadVideo" href="#" download="toma-clip.mp4" hidden>نزّل الفيديو</a>
       <button class="btn btn-ghost" id="againBtn" type="button">ولّد واحد تاني</button>
     </div>
     <p class="help" id="resultHelp" hidden>لو التحميل مش بيشتغل من المتصفح، اضغط «افتح الفيديو» وبعدين اضغط مطوّل على الفيديو ← حفظ.</p>
@@ -315,642 +290,343 @@ footer a{color:var(--color-accent);text-decoration:none}
   </section>
 
   <footer>
-    Wan 2.2 شغال على Hugging Face ZeroGPU بكوتة يومية مجانية، وAgnes ساعات بيبقى مزنوق في الطابور.<br>
-    الصفحة دي أداة شخصية لتامر — التوكن والمفتاح بيفضلوا في جهازه.
+    الموديل مجاني دلوقتي من Agnes AI، والسيرفر ساعات بيبقى مزنوق فالطلب بيستنى في الطابور.<br>
+    الصفحة دي أداة شخصية لتامر — المفتاح بيفضل في جهازه.
   </footer>
 </div>
-<script type="module">
-/* توم فيديو — محرّكين: Hugging Face (Wan 2.2) و Agnes */
-var SPACE = "multimodalart/wan-2-2-first-last-frame";
-var SPACE_URL = "https://multimodalart-wan-2-2-first-last-frame.hf.space";
-var API_CREATE = "https://apihub.agnes-ai.com/v1/videos";
-var API_POLL = "https://apihub.agnes-ai.com/agnesapi";
-var MODEL = "agnes-video-2.5-flash";
-var HF_NEG = "色调艳丽，过曝，静态，细节模糊不清，字幕，风格，作品，画作，画面，静止，整体发灰，最差质量，低质量，JPEG压缩残留，丑陋的，残缺的，多余的手指，画得不好的手部，画得不好的脸部，畸形的，毁容的，形态畸形的肢体，手指融合，静止不动的画面，杂乱的背景，三条腿，背景人很多，倒着走,过曝，";
+<script>
+(function(){
+  "use strict";
+  var API_CREATE = "https://apihub.agnes-ai.com/v1/videos";
+  var API_POLL = "https://apihub.agnes-ai.com/agnesapi";
+  var MODEL = "agnes-video-2.5-flash";
+  var KEY_STORE = "tomvideo.key";
+  var HIST_STORE = "tomvideo.history";
 
-var STORE_KEY = "tomvideo.key";
-var STORE_HF = "tomvideo.hf";
-var STORE_HIST = "tomvideo.history";
-var STORE_ENG = "tomvideo.engine";
+  var $ = function(id){ return document.getElementById(id); };
+  var state = { key:"", first:null, last:null, seconds:"5", busy:false, abort:false, videoId:null, timer:null };
 
-var DURS = { hf: [2, 3, 4, 5], ltx: [3, 4, 5, 6, 8, 10], agnes: [4, 5, 6, 8, 10, 12] };
-var AR = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
-function ar(n) {
-  return String(n).split("").map(function (c) { return AR[+c] === undefined ? c : AR[+c]; }).join("");
-}
-
-var $ = function (id) { return document.getElementById(id); };
-var state = { engine: "hf", key: "", hfToken: "", seconds: 4, busy: false, abort: false, job: null, blobUrl: null };
-var slotFirst = null, slotLast = null;
-
-/* ---------- engines ---------- */
-function setEngine(name, silent) {
-  state.engine = (name === "agnes" || name === "ltx") ? name : "hf";
-  var list = DURS[state.engine];
-  if (list.indexOf(Number(state.seconds)) < 0) state.seconds = state.engine === "hf" ? 4 : 5;
-  [].forEach.call($("engines").querySelectorAll(".engine"), function (b) {
-    b.setAttribute("aria-pressed", b.getAttribute("data-engine") === state.engine ? "true" : "false");
-  });
-  $("hfKeyPanel").hidden = state.engine !== "hf";
-  $("agnesKeyPanel").hidden = state.engine !== "agnes";
-  $("chipEngine").textContent = state.engine === "hf" ? "Wan 2.2 · Hugging Face"
-    : (state.engine === "ltx" ? "LTX-2.3 · Hugging Face" : "Agnes · Video 2.5 Flash");
-  $("chipDur").textContent = state.engine === "hf" ? "من ٢ لـ ٥ ثواني"
-    : (state.engine === "ltx" ? "من ٣ لـ ١٠ ثواني" : "من ٤ لـ ١٢ ثانية");
-  $("engineNote").textContent = state.engine === "hf"
-    ? "Wan 2.2 بياخد أول صورة وآخر صورة ويرجّع مقطع لحد ٥.١ ثانية، مقاسه ٤٨٠×٤٨٠، ١٦ فريم في الثانية. أنضف واحد في التلاتة، بس بيحجز ١٨٠ ثانية من كوتتك في كل طلب."
-    : (state.engine === "ltx"
-      ? "LTX-2.3 بياخد لحد ١٠ ثواني على ٢٤ فريم في الثانية، وبيحجز ١٥٠ ثانية من الكوتة (Wan بيحجز ١٨٠)، يعني طلبات أكتر شوية في اليوم. ساعات بيحط حاجات غريبة في الخلفية."
-      : "Agnes بياخد لحد ١٢ ثانية بس ساعات الطابور بيبقى مليان ويرجّع ٥٠٣.");
-  renderDurations();
-  updateGo();
-  if (!silent) { try { localStorage.setItem(STORE_ENG, state.engine); } catch (e) {} }
-}
-
-function renderDurations() {
-  var box = $("durations");
-  box.innerHTML = "";
-  DURS[state.engine].forEach(function (sec) {
-    var b = document.createElement("button");
-    b.className = "dur";
-    b.type = "button";
-    b.setAttribute("data-sec", String(sec));
-    b.setAttribute("aria-pressed", Number(state.seconds) === sec ? "true" : "false");
-    b.textContent = ar(sec) + " ث";
-    box.appendChild(b);
-  });
-}
-
-$("engines").addEventListener("click", function (e) {
-  var b = e.target.closest(".engine");
-  if (!b) return;
-  setAlert("");
-  setEngine(b.getAttribute("data-engine"));
-});
-$("durations").addEventListener("click", function (e) {
-  var b = e.target.closest(".dur");
-  if (!b) return;
-  state.seconds = Number(b.getAttribute("data-sec"));
-  [].forEach.call(this.querySelectorAll(".dur"), function (x) {
-    x.setAttribute("aria-pressed", x === b ? "true" : "false");
-  });
-});
-
-/* ---------- keys ---------- */
-function loadKeys() {
-  try {
-    var k = localStorage.getItem(STORE_KEY) || "";
-    if (k) { state.key = k; $("apiKey").value = k; showKeyOk(); }
-    var h = localStorage.getItem(STORE_HF) || "";
-    if (h) { state.hfToken = h; $("hfToken").value = h; showHfOk(); }
-    var e = localStorage.getItem(STORE_ENG) || "";
-    if (e === "agnes") state.engine = "agnes";
-  } catch (err) {}
-}
-function showKeyOk() {
-  var el = $("keyState");
-  el.hidden = false; el.className = "alert ok";
-  el.textContent = "المفتاح متحفظ على الجهاز ده ✓";
-}
-function showKeyErr(msg) {
-  var el = $("keyState");
-  el.hidden = false; el.className = "alert error";
-  el.textContent = msg;
-}
-function showHfOk() {
-  var el = $("hfState");
-  el.hidden = false; el.className = "alert ok";
-  el.textContent = "التوكن متحفظ على الجهاز ده ✓";
-}
-function showHfErr(msg) {
-  var el = $("hfState");
-  el.hidden = false; el.className = "alert error";
-  el.textContent = msg;
-}
-$("saveKey").addEventListener("click", function () {
-  var v = $("apiKey").value.trim();
-  if (!v) { showKeyErr("اكتب المفتاح الأول."); return; }
-  if (v.indexOf("sk-") !== 0) { showKeyErr("المفتاح بيبدأ بـ sk- — اتأكد إنك نسخته كامل."); return; }
-  state.key = v;
-  try { localStorage.setItem(STORE_KEY, v); showKeyOk(); }
-  catch (e) { showKeyErr("المتصفح مش راضي يحفظ — المفتاح شغال في الجلسة دي بس."); }
-  updateGo();
-});
-$("clearKey").addEventListener("click", function () {
-  state.key = "";
-  $("apiKey").value = "";
-  try { localStorage.removeItem(STORE_KEY); } catch (e) {}
-  $("keyState").hidden = true;
-  updateGo();
-});
-$("saveHf").addEventListener("click", function () {
-  var v = $("hfToken").value.trim();
-  if (!v) { showHfErr("الصق التوكن الأول."); return; }
-  if (v.indexOf("hf_") !== 0) { showHfErr("توكن Hugging Face بيبدأ بـ hf_ — اتأكد إنك نسخته كامل."); return; }
-  state.hfToken = v;
-  try { localStorage.setItem(STORE_HF, v); showHfOk(); }
-  catch (e) { showHfErr("المتصفح مش راضي يحفظ — التوكن شغال في الجلسة دي بس."); }
-  updateGo();
-});
-$("clearHf").addEventListener("click", function () {
-  state.hfToken = "";
-  $("hfToken").value = "";
-  try { localStorage.removeItem(STORE_HF); } catch (e) {}
-  $("hfState").hidden = true;
-  updateGo();
-});
-$("apiKey").addEventListener("input", function () { state.key = this.value.trim(); updateGo(); });
-$("hfToken").addEventListener("input", function () { state.hfToken = this.value.trim(); updateGo(); });
-
-/* ---------- images ---------- */
-function readAndShrink(file, slot) {
-  if (!file || !/^image\//.test(file.type)) { setAlert("الملف لازم يكون صورة."); return; }
-  var reader = new FileReader();
-  reader.onload = function (ev) {
-    var img = new Image();
-    img.onload = function () {
-      var MAX = 1280, MIN = 256;
-      var w = img.naturalWidth, h = img.naturalHeight;
-      var scale = Math.min(1, MAX / Math.max(w, h));
-      var tw = Math.round(w * scale), th = Math.round(h * scale);
-      if (Math.min(tw, th) < MIN) {
-        var up = MIN / Math.min(tw, th);
-        tw = Math.round(tw * up); th = Math.round(th * up);
-      }
-      var canvas = document.createElement("canvas");
-      canvas.width = tw; canvas.height = th;
-      var ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#000"; ctx.fillRect(0, 0, tw, th);
-      ctx.drawImage(img, 0, 0, tw, th);
-      var data = canvas.toDataURL("image/jpeg", 0.92);
-      slot.data = data;
-      slot.w = tw; slot.h = th;
-      var imgEl = slot.el.querySelector("img");
-      imgEl.src = data; imgEl.hidden = false;
-      slot.el.classList.add("has-image");
-      slot.el.querySelector(".slot-body").hidden = true;
-      slot.el.querySelector(".slot-clear").hidden = false;
-      setAlert("");
-      updateGo();
-    };
-    img.onerror = function () { setAlert("الصورة مش مقروءة — جرّب صورة تانية."); };
-    img.src = ev.target.result;
-  };
-  reader.readAsDataURL(file);
-}
-
-function makeSlot(slotEl, inputEl) {
-  var slot = { el: slotEl, data: null };
-  slotEl.addEventListener("click", function (e) {
-    if (e.target.classList.contains("slot-clear")) return;
-    inputEl.click();
-  });
-  slotEl.addEventListener("keydown", function (e) {
-    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); inputEl.click(); }
-  });
-  inputEl.addEventListener("change", function () {
-    if (inputEl.files && inputEl.files[0]) readAndShrink(inputEl.files[0], slot);
-  });
-  ["dragenter", "dragover"].forEach(function (ev) {
-    slotEl.addEventListener(ev, function (e) { e.preventDefault(); slotEl.classList.add("drag"); });
-  });
-  ["dragleave", "drop"].forEach(function (ev) {
-    slotEl.addEventListener(ev, function (e) { e.preventDefault(); slotEl.classList.remove("drag"); });
-  });
-  slotEl.addEventListener("drop", function (e) {
-    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-    if (f) readAndShrink(f, slot);
-  });
-  slotEl.querySelector(".slot-clear").addEventListener("click", function (e) {
-    e.stopPropagation();
-    slot.data = null;
-    inputEl.value = "";
-    slotEl.classList.remove("has-image");
-    slotEl.querySelector("img").hidden = true;
-    slotEl.querySelector(".slot-body").hidden = false;
-    slotEl.querySelector(".slot-clear").hidden = true;
-    updateGo();
-  });
-  return slot;
-}
-
-function setAlert(msg, kind) {
-  var box = $("alertBox");
-  if (!msg) { box.hidden = true; box.textContent = ""; return; }
-  box.hidden = false;
-  box.className = "alert " + (kind || "error");
-  box.innerHTML = msg;
-}
-function updateGo() {
-  var ok = slotFirst && slotFirst.data && slotLast && slotLast.data && !state.busy;
-  $("go").disabled = !ok;
-}
-function setProgress(pct, label) {
-  $("progressWrap").hidden = false;
-  $("progressFill").style.width = Math.max(2, Math.min(100, pct)) + "%";
-  $("progressPct").textContent = Math.round(pct) + "%";
-  if (label) $("progressLabel").textContent = label;
-}
-function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-
-/* ---------- history (Agnes links only) ---------- */
-function loadHistory() {
-  var list = [];
-  try { list = JSON.parse(localStorage.getItem(STORE_HIST) || "[]"); } catch (e) { list = []; }
-  return Array.isArray(list) ? list : [];
-}
-function renderHistory() {
-  var list = loadHistory();
-  var box = $("history");
-  box.innerHTML = "";
-  if (!list.length) { $("historyCard").hidden = true; return; }
-  $("historyCard").hidden = false;
-  list.slice(0, 12).forEach(function (item) {
-    var d = document.createElement("div");
-    d.className = "hist-item";
-    var v = document.createElement("video");
-    v.src = item.url; v.muted = true; v.playsInline = true; v.preload = "metadata";
-    var m = document.createElement("div");
-    m.className = "hist-meta";
-    m.textContent = (item.when || "") + " · " + (item.seconds || "") + "ث";
-    d.appendChild(v); d.appendChild(m);
-    d.addEventListener("click", function () { window.open(item.url, "_blank", "noopener"); });
-    box.appendChild(d);
-  });
-}
-function pushHistory(url, seconds) {
-  var list = loadHistory();
-  list.unshift({ url: url, seconds: seconds, when: new Date().toLocaleString("ar-EG", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) });
-  try { localStorage.setItem(STORE_HIST, JSON.stringify(list.slice(0, 20))); } catch (e) {}
-  renderHistory();
-}
-
-/* ---------- Agnes errors ---------- */
-function friendlyError(status, body) {
-  var msg = "";
-  if (body) {
-    if (body.message) msg = body.message;
-    else if (body.error && body.error.message) msg = body.error.message;
-    else if (body.detail) msg = typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail);
-    else if (body.code) msg = body.code;
+  /* ---------- key ---------- */
+  function loadKey(){
+    try{
+      var k = localStorage.getItem(KEY_STORE) || "";
+      if(k){ state.key = k; $("apiKey").value = k; showKeyOk(); }
+    }catch(e){}
   }
-  if (status === 401) return "المفتاح مرفوض. اتأكد إنه صح وإنه من نفس الحساب، وبعدين احفظه تاني.";
-  if (status === 402) return "الحساب مش عنده رصيد للموديل ده. الموديل Flash مجاني، اتأكد إن الاسم مظبوط.";
-  if (status === 429) return "ضغط على الحساب (طلبات كتير). استنى دقيقة وجرّب تاني.";
-  if (status === 400) {
-    if (/url/i.test(msg) && /(image|frame|fetch|download)/i.test(msg))
-      return "السيرفر مش قادر يقرا الصورة من الصيغة اللي اتبعتت: " + msg;
-    return "الطلب مرفوض: " + msg;
+  function showKeyOk(){
+    var el = $("keyState");
+    el.hidden = false;
+    el.className = "alert ok";
+    el.textContent = "المفتاح متحفظ على الجهاز ده ✓";
   }
-  return "حصل خطأ (" + status + "): " + (msg || "من غير تفاصيل");
-}
-
-/* ---------- Agnes: create + poll ---------- */
-async function agnesCreateTask() {
-  var payload = {
-    model: MODEL,
-    prompt: $("prompt").value.trim() || "Natural continuous motion from the first frame to the last frame, static camera.",
-    seconds: String(state.seconds),
-    mode: "keyframe",
-    size: "720P",
-    first_frame: slotFirst.data,
-    last_frame: slotLast.data
-  };
-  var delays = [4, 6, 8, 10, 12, 15, 20, 25, 30];
-  for (var attempt = 0; attempt <= delays.length; attempt++) {
-    if (state.abort) throw new Error("canceled");
-    var res, body = null;
-    try {
-      res = await fetch(API_CREATE, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + state.key },
-        body: JSON.stringify(payload)
-      });
-    } catch (netErr) {
-      throw new Error("الشبكة قطعت الطلب. اتأكد من النت وجرّب تاني.");
-    }
-    try { body = await res.json(); } catch (e) { body = null; }
-    if (res.ok) {
-      var vid = body && (body.video_id || (body.data && body.data.video_id) || body.id);
-      if (!vid) throw new Error("السيرفر قبِل الطلب بس مرجّعش رقم الفيديو. جرّب تاني.");
-      return vid;
-    }
-    if (res.status === 503 || (body && body.code === "video_queue_full")) {
-      if (attempt >= delays.length) throw new Error("الطابور مزنوق من أكتر من ٣ دقايق. جرّب Hugging Face أو استنى شوية.");
-      var wait = delays[attempt];
-      setProgress(0, "السيرفر مزنوق — إعادة محاولة بعد " + wait + " ثانية (محاولة " + (attempt + 2) + ")");
-      await sleep(wait * 1000);
-      continue;
-    }
-    throw new Error(friendlyError(res.status, body));
+  function showKeyErr(msg){
+    var el = $("keyState");
+    el.hidden = false;
+    el.className = "alert error";
+    el.textContent = msg;
   }
-}
+  $("saveKey").addEventListener("click", function(){
+    var v = $("apiKey").value.trim();
+    if(!v){ showKeyErr("اكتب المفتاح الأول."); return; }
+    if(v.indexOf("sk-") !== 0){ showKeyErr("المفتاح بيبدأ بـ sk- — اتأكد إنك نسخته كامل."); return; }
+    state.key = v;
+    try{ localStorage.setItem(KEY_STORE, v); showKeyOk(); }
+    catch(e){ showKeyErr("المتصفح مش راضي يحفظ — المفتاح شغال في الجلسة دي بس."); }
+  });
+  $("clearKey").addEventListener("click", function(){
+    state.key = "";
+    $("apiKey").value = "";
+    try{ localStorage.removeItem(KEY_STORE); }catch(e){}
+    $("keyState").hidden = true;
+  });
 
-async function agnesPollTask(videoId) {
-  var started = Date.now();
-  var limit = 12 * 60 * 1000;
-  while (Date.now() - started < limit) {
-    if (state.abort) throw new Error("canceled");
-    var url = API_POLL + "?video_id=" + encodeURIComponent(videoId) + "&model_name=" + MODEL;
-    var res, body = null;
-    try {
-      res = await fetch(url, { headers: { "Authorization": "Bearer " + state.key } });
-      body = await res.json();
-    } catch (e) { body = null; }
-    if (res && res.ok && body) {
-      var st = (body.status || "").toLowerCase();
-      var pct = Number(body.progress || 0);
-      if (st === "completed") {
-        if (!body.url) throw new Error("خلص بس مفيش لينك فيديو. جرّب تاني.");
-        return body.url;
-      }
-      if (st === "failed") {
-        var m = body.error ? (body.error.message || JSON.stringify(body.error)) : "من غير تفاصيل";
-        throw new Error("السيرفر فشل في التوليد: " + m);
-      }
-      setProgress(pct, pct > 0 ? "بيتولّد… " + pct + "%" : "في الطابور…");
-    } else if (res && res.status === 401) {
-      throw new Error("المفتاح مرفوض وسط الطلب. احفظه تاني.");
-    }
-    await sleep(2500);
-  }
-  throw new Error("خد أكتر من ١٢ دقيقة. جرّب مدة أقصر أو جرّب بعد شوية.");
-}
-
-async function runAgnes() {
-  if (!state.key) { setAlert("حط مفتاح Agnes الأول واحفظه، أو حوّل على Hugging Face."); return; }
-  setProgress(3, "بنبعت الصورتين لـ Agnes…");
-  var vid = await agnesCreateTask();
-  setProgress(8, "الفيديو في الطابور…");
-  var videoUrl = await agnesPollTask(vid);
-  showResult(videoUrl, false);
-  pushHistory(videoUrl, state.seconds);
-}
-
-/* ---------- Hugging Face ---------- */
-var SPACES = {
-  hf: {
-    id: "multimodalart/wan-2-2-first-last-frame",
-    url: "https://multimodalart-wan-2-2-first-last-frame.hf.space",
-    build: function (f1, f2, prompt, dur) {
-      return ["/generate_video", [f1, f2, prompt, HF_NEG, Math.min(5.1, dur), 8, 1.0, 1.0, 0, true]];
-    }
-  },
-  ltx: {
-    id: "linoyts/LTX-2-3-First-Last-Frame",
-    url: "https://linoyts-ltx-2-3-first-last-frame.hf.space",
-    build: function (f1, f2, prompt, dur) {
-      var box = ltxSize(slotFirst);
-      return ["/generate_video", [f1, f2, null, prompt, dur, false, 10, true, box.h, box.w]];
-    }
-  }
-};
-
-function ltxSize(slot) {
-  var w = slot.w || 1, h = slot.h || 1;
-  var r = w / h;
-  if (r > 1.2) return { w: 768, h: 512 };
-  if (r < 0.83) return { w: 512, h: 768 };
-  return { w: 768, h: 768 };
-}
-
-function dataUrlToFile(dataUrl, name) {
-  var parts = dataUrl.split(",");
-  var m = parts[0].match(/:(.*?);/);
-  var mime = m ? m[1] : "image/jpeg";
-  var bin = atob(parts[1]);
-  var len = bin.length;
-  var arr = new Uint8Array(len);
-  for (var i = 0; i < len; i++) arr[i] = bin.charCodeAt(i);
-  return new File([arr], name, { type: mime });
-}
-
-function hfFriendly(err) {
-  var msg = (err && (err.message || String(err))) || "";
-  if (/ZeroGPU|quota|runs limit/i.test(msg)) {
-    return "كوتة Hugging Face المجانية خلصت. الحساب المجاني بياخد ٥ دقايق في اليوم، وكل طلب على Wan بيحجز ١٨٠ ثانية منها. جرّب LTX (بيحجز ١٥٠ ثانية) أو استنى لما الكوتة ترجع، أو حوّل على Agnes.";
-  }
-  if (/queue|busy|full/i.test(msg)) return "الـ Space مزنوق دلوقتي. جرّب تاني بعد دقيقة، أو حوّل على Agnes.";
-  if (/Failed to fetch|NetworkError|network/i.test(msg)) return "الشبكة قطعت الطلب. اتأكد من النت وجرّب تاني.";
-  return "Hugging Face رجّع خطأ: " + msg;
-}
-
-async function spaceFetch(url, opts) {
-  opts = opts || {};
-  var headers = opts.headers || {};
-  if (state.hfToken) headers["Authorization"] = "Bearer " + state.hfToken;
-  return fetch(url, { method: opts.method || "GET", headers: headers, body: opts.body });
-}
-
-async function uploadToSpace(base, file) {
-  var fd = new FormData();
-  fd.append("files", file, file.name || "frame.jpg");
-  var r = await spaceFetch(base + "/gradio_api/upload?upload_id=" + Math.random().toString(36).slice(2), { method: "POST", body: fd });
-  if (!r.ok) throw new Error("رفع الصورة فشل (" + r.status + "). جرّب تاني.");
-  var arr = await r.json();
-  if (!arr || !arr[0]) throw new Error("الرفع رجع من غير مسار ملف.");
-  return arr[0];
-}
-
-async function runSpace() {
-  var spec = SPACES[state.engine] || SPACES.hf;
-  var base = spec.url;
-
-  setProgress(6, "بنتصل بـ Hugging Face…");
-  var cfg;
-  try {
-    var cr = await spaceFetch(base + "/config");
-    cfg = await cr.json();
-  } catch (e) {
-    throw new Error(hfFriendly(e));
-  }
-  var dep = (cfg.dependencies || []).filter(function (d) { return d.api_name === "generate_video"; })[0];
-  if (!dep) throw new Error("مش لاقي الدالة المطلوبة على الـ Space.");
-
-  setProgress(10, "بنرفع الصورتين…");
-  var f1 = dataUrlToFile(slotFirst.data, "first.jpg");
-  var f2 = dataUrlToFile(slotLast.data, "last.jpg");
-  var dur = Number(state.seconds) || 4;
-  var prompt = $("prompt").value.trim() || "Natural continuous motion from the first frame to the last frame, static camera.";
-  var call = spec.build(f1, f2, prompt, dur);
-
-  var data = [];
-  for (var i = 0; i < call[1].length; i++) {
-    var a = call[1][i];
-    if (a instanceof File) {
-      var path = await uploadToSpace(base, a);
-      data.push({ path: path, meta: { _type: "gradio.FileData" } });
-    } else {
-      data.push(a);
-    }
-  }
-  if (state.abort) throw new Error("canceled");
-
-  var sh = "s" + Math.random().toString(36).slice(2, 12);
-  setProgress(16, "بنبعت الطلب…");
-  var jr;
-  try {
-    jr = await spaceFetch(base + "/gradio_api/queue/join", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ data: data, event_data: null, fn_index: dep.id, trigger_id: null, session_hash: sh })
-    });
-  } catch (e) {
-    throw new Error(hfFriendly(e));
-  }
-  if (!jr.ok) throw new Error("الـ Space رفض الطلب (" + jr.status + ").");
-
-  setProgress(18, "الطلب في طابور Hugging Face…");
-  var ctrl = new AbortController();
-  state.job = { ctrl: ctrl };
-  var resp;
-  try {
-    resp = await fetch(base + "/gradio_api/queue/data?session_hash=" + sh, { signal: ctrl.signal });
-  } catch (e) {
-    state.job = null;
-    throw new Error(hfFriendly(e));
-  }
-  if (!resp.ok || !resp.body) {
-    state.job = null;
-    throw new Error("مش قادر أتابع الطلب (" + resp.status + ").");
-  }
-
-  var reader = resp.body.getReader();
-  var dec = new TextDecoder();
-  var buf = "";
-  var out = null;
-  var finished = false;
-  try {
-    while (!finished) {
-      if (state.abort) throw new Error("canceled");
-      var chunk = await reader.read();
-      if (chunk.done) break;
-      buf += dec.decode(chunk.value, { stream: true });
-      var parts = buf.split("\n\n");
-      buf = parts.pop();
-      for (var k = 0; k < parts.length; k++) {
-        var line = parts[k].trim();
-        if (line.indexOf("data:") !== 0) continue;
-        var m;
-        try { m = JSON.parse(line.slice(5).trim()); } catch (e) { continue; }
-        if (m.msg === "estimation") {
-          var rank = Number(m.rank || 0);
-          setProgress(18, rank > 0 ? ("في الطابور… " + rank + " قدامك") : "وصل الطابور، مستنيين GPU…");
-        } else if (m.msg === "process_starts") {
-          setProgress(25, "بيتولّد…");
-        } else if (m.msg === "progress" && m.progress_data && m.progress_data.length) {
-          var pr = Number(m.progress_data[0].progress || 0);
-          if (pr <= 1) pr = pr * 100;
-          setProgress(Math.max(25, Math.min(95, pr)), m.progress_data[0].desc || "بيتولّد…");
-        } else if (m.msg === "queue_full") {
-          throw new Error("طابور الـ Space مليان دلوقتي. جرّب تاني بعد شوية أو حوّل على محرّك تاني.");
-        } else if (m.msg === "process_completed") {
-          finished = true;
-          if (m.success === false || (m.output && m.output.error)) {
-            var em = (m.output && m.output.error) || m.message || "خطأ من الـ Space";
-            throw new Error(hfFriendly(new Error(String(em))));
-          }
-          out = m.output && m.output.data;
-        } else if (m.msg === "close_stream") {
-          finished = true;
+  /* ---------- images ---------- */
+  function readAndShrink(file, slot){
+    if(!file || !/^image\//.test(file.type)){ setAlert("الملف لازم يكون صورة."); return; }
+    var reader = new FileReader();
+    reader.onload = function(ev){
+      var img = new Image();
+      img.onload = function(){
+        var MAX = 1280, MIN = 256;
+        var w = img.naturalWidth, h = img.naturalHeight;
+        var scale = Math.min(1, MAX / Math.max(w, h));
+        var tw = Math.round(w * scale), th = Math.round(h * scale);
+        if(Math.min(tw, th) < MIN){
+          var up = MIN / Math.min(tw, th);
+          tw = Math.round(tw * up); th = Math.round(th * up);
         }
-      }
-    }
-  } finally {
-    try { ctrl.abort(); } catch (e) {}
-    state.job = null;
+        var canvas = document.createElement("canvas");
+        canvas.width = tw; canvas.height = th;
+        var ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#000"; ctx.fillRect(0, 0, tw, th);
+        ctx.drawImage(img, 0, 0, tw, th);
+        var data = canvas.toDataURL("image/jpeg", 0.92);
+        slot.data = data;
+        var imgEl = slot.el.querySelector("img");
+        imgEl.src = data; imgEl.hidden = false;
+        slot.el.classList.add("has-image");
+        slot.el.querySelector(".slot-body").hidden = true;
+        slot.el.querySelector(".slot-clear").hidden = false;
+        slot.el.querySelector(".slot-tag").style.opacity = "1";
+        setAlert("");
+        updateGo();
+      };
+      img.onerror = function(){ setAlert("الصورة مش مقروءة — جرّب صورة تانية."); };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
   }
 
-  if (!out || !out[0]) throw new Error("خلص من غير ما يرجّع فيديو. جرّب تاني.");
-  var first = out[0];
-  var fileObj = first.video || first;
-  var url = "";
-  if (typeof fileObj === "string") url = fileObj;
-  else if (fileObj) url = fileObj.url || fileObj.path || "";
-  if (!url) throw new Error("مفيش رابط للفيديو في رد الـ Space. جرّب تاني.");
-  if (url.indexOf("http") !== 0) url = base + "/gradio_api/file=" + url;
-
-  setProgress(96, "بنحمّل الفيديو…");
-  var playUrl = url;
-  try {
-    var r = await fetch(url);
-    if (r.ok) {
-      var blob = await r.blob();
-      if (blob && blob.size > 1000) {
-        if (state.blobUrl) { try { URL.revokeObjectURL(state.blobUrl); } catch (e) {} }
-        state.blobUrl = URL.createObjectURL(blob);
-        playUrl = state.blobUrl;
-      }
-    }
-  } catch (e) {}
-  showResult(playUrl, playUrl === state.blobUrl);
-}
-
-function showResult(playUrl, downloadable) {
-  $("resultVideo").src = playUrl;
-  $("resultVideo").hidden = false;
-  $("openVideo").href = playUrl;
-  var dl = $("downloadVideo");
-  if (downloadable) {
-    dl.href = playUrl;
-    dl.hidden = false;
-  } else {
-    dl.hidden = true;
+  function makeSlot(slotEl, inputEl){
+    var slot = { el: slotEl, data: null };
+    slotEl.addEventListener("click", function(e){
+      if(e.target.classList.contains("slot-clear")) return;
+      inputEl.click();
+    });
+    slotEl.addEventListener("keydown", function(e){
+      if(e.key === "Enter" || e.key === " "){ e.preventDefault(); inputEl.click(); }
+    });
+    inputEl.addEventListener("change", function(){
+      if(inputEl.files && inputEl.files[0]) readAndShrink(inputEl.files[0], slot);
+    });
+    ["dragenter","dragover"].forEach(function(ev){
+      slotEl.addEventListener(ev, function(e){ e.preventDefault(); slotEl.classList.add("drag"); });
+    });
+    ["dragleave","drop"].forEach(function(ev){
+      slotEl.addEventListener(ev, function(e){ e.preventDefault(); slotEl.classList.remove("drag"); });
+    });
+    slotEl.addEventListener("drop", function(e){
+      var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if(f) readAndShrink(f, slot);
+    });
+    slotEl.querySelector(".slot-clear").addEventListener("click", function(e){
+      e.stopPropagation();
+      slot.data = null;
+      inputEl.value = "";
+      slotEl.classList.remove("has-image");
+      slotEl.querySelector("img").hidden = true;
+      slotEl.querySelector(".slot-body").hidden = false;
+      slotEl.querySelector(".slot-clear").hidden = true;
+      updateGo();
+    });
+    return slot;
   }
-  $("resultActions").hidden = false;
-  $("resultHelp").hidden = false;
-  setProgress(100, "خلص ✓");
-}
+  var slotFirst = makeSlot($("slotFirst"), $("fileFirst"));
+  var slotLast  = makeSlot($("slotLast"),  $("fileLast"));
 
-/* ---------- run ---------- */
-$("go").addEventListener("click", async function () {
-  if (state.busy) return;
-  if (!slotFirst.data || !slotLast.data) { setAlert("لازم صورتين: أول فريم وآخر فريم."); return; }
-  if (state.engine === "agnes" && !state.key) { setAlert("حط مفتاح Agnes الأول واحفظه، أو حوّل على Hugging Face."); return; }
-  state.busy = true; state.abort = false;
-  updateGo();
-  $("go").innerHTML = '<span class="spin"></span> شغال…';
-  $("cancel").hidden = false;
-  $("resultCard").hidden = false;
-  $("resultVideo").hidden = true;
-  $("resultVideo").removeAttribute("src");
-  $("resultActions").hidden = true;
-  $("resultHelp").hidden = true;
-  $("downloadVideo").hidden = true;
-  setAlert("");
-  setProgress(2, "بيبدأ…");
-  try {
-    if (state.engine === "agnes") await runAgnes();
-    else await runSpace();
-  } catch (err) {
-    if (err && err.message === "canceled") {
-      setAlert("اتوقف. لو الفيديو كان اتولّد هتلاقيه في حسابك.", "warn");
-    } else {
-      setAlert((err && err.message) || "حصل خطأ مش متوقع.");
+  /* ---------- durations ---------- */
+  $("durations").addEventListener("click", function(e){
+    var b = e.target.closest(".dur");
+    if(!b) return;
+    state.seconds = b.getAttribute("data-sec");
+    [].forEach.call(this.querySelectorAll(".dur"), function(x){
+      x.setAttribute("aria-pressed", x === b ? "true" : "false");
+    });
+  });
+
+  function setAlert(msg, kind){
+    var box = $("alertBox");
+    if(!msg){ box.hidden = true; box.textContent = ""; return; }
+    box.hidden = false;
+    box.className = "alert " + (kind || "error");
+    box.innerHTML = msg;
+  }
+  function updateGo(){
+    var firstOk = !!(slotFirst.data || ($("linkFirst") && $("linkFirst").value.trim()));
+    var lastOk  = !!(slotLast.data  || ($("linkLast")  && $("linkLast").value.trim()));
+    var ok = state.key && firstOk && lastOk && !state.busy;
+    $("go").disabled = !ok;
+  }
+  $("apiKey").addEventListener("input", function(){ state.key = this.value.trim(); updateGo(); });
+  ["linkFirst","linkLast"].forEach(function(id){
+    var el = $(id);
+    if(el) el.addEventListener("input", updateGo);
+  });
+
+  /* ---------- history ---------- */
+  function loadHistory(){
+    var list = [];
+    try{ list = JSON.parse(localStorage.getItem(HIST_STORE) || "[]"); }catch(e){ list = []; }
+    return Array.isArray(list) ? list : [];
+  }
+  function renderHistory(){
+    var list = loadHistory();
+    var box = $("history");
+    box.innerHTML = "";
+    if(!list.length){ $("historyCard").hidden = true; return; }
+    $("historyCard").hidden = false;
+    list.slice(0, 12).forEach(function(item){
+      var d = document.createElement("div");
+      d.className = "hist-item";
+      var v = document.createElement("video");
+      v.src = item.url; v.muted = true; v.playsInline = true; v.preload = "metadata";
+      var m = document.createElement("div");
+      m.className = "hist-meta";
+      m.textContent = (item.when || "") + " · " + (item.seconds || "") + "ث";
+      d.appendChild(v); d.appendChild(m);
+      d.addEventListener("click", function(){ window.open(item.url, "_blank", "noopener"); });
+      box.appendChild(d);
+    });
+  }
+  function pushHistory(url, seconds){
+    var list = loadHistory();
+    list.unshift({ url: url, seconds: seconds, when: new Date().toLocaleString("ar-EG", { day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" }) });
+    try{ localStorage.setItem(HIST_STORE, JSON.stringify(list.slice(0, 20))); }catch(e){}
+    renderHistory();
+  }
+
+  /* ---------- errors ---------- */
+  function friendlyError(status, body){
+    var msg = "";
+    if(body){
+      if(body.message) msg = body.message;
+      else if(body.error && body.error.message) msg = body.error.message;
+      else if(body.detail) msg = typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail);
+      else if(body.code) msg = body.code;
     }
-    $("progressWrap").hidden = true;
-  } finally {
-    state.busy = false;
-    state.abort = false;
-    $("go").textContent = "ولّد الفيديو";
-    $("cancel").hidden = true;
+    if(status === 401) return "المفتاح مرفوض. اتأكد إنه صح وإنه من نفس الحساب، وبعدين احفظه تاني.";
+    if(status === 402) return "الحساب مش عنده رصيد للموديل ده. الموديل Flash مجاني، اتأكد إن الاسم مظبوط.";
+    if(status === 429) return "ضغط على الحساب (طلبات كتير). استنى دقيقة وجرّب تاني.";
+    if(status === 400){
+      if(/url/i.test(msg) && /(image|frame|fetch|download)/i.test(msg))
+        return "السيرفر مش قادر يقرا الصورة من الصيغة اللي اتبعتت: " + msg;
+      return "الطلب مرفوض: " + msg;
+    }
+    return "حصل خطأ (" + status + "): " + (msg || "من غير تفاصيل");
+  }
+
+  function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+
+  /* ---------- create task ---------- */
+  async function createTask(){
+    var payload = {
+      model: MODEL,
+      prompt: $("prompt").value.trim() || "Natural continuous motion from the first frame to the last frame, static camera.",
+      seconds: state.seconds,
+      mode: "keyframe",
+      size: "720P",
+      first_frame: (($("linkFirst") && $("linkFirst").value.trim()) || slotFirst.data),
+      last_frame: (($("linkLast") && $("linkLast").value.trim()) || slotLast.data)
+    };
+    var delays = [4, 6, 8, 10, 12, 15, 20, 25, 30];
+    for(var attempt = 0; attempt <= delays.length; attempt++){
+      if(state.abort) throw new Error("canceled");
+      var res, body = null;
+      try{
+        res = await fetch(API_CREATE, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + state.key },
+          body: JSON.stringify(payload)
+        });
+      }catch(netErr){
+        throw new Error("الشبكة قطعت الطلب. اتأكد من النت وجرّب تاني.");
+      }
+      try{ body = await res.json(); }catch(e){ body = null; }
+      if(res.ok){
+        var vid = body && (body.video_id || (body.data && body.data.video_id) || body.id);
+        if(!vid) throw new Error("السيرفر قبِل الطلب بس مرجّعش رقم الفيديو. جرّب تاني.");
+        return vid;
+      }
+      if(res.status === 503 || (body && body.code === "video_queue_full")){
+        if(attempt >= delays.length) throw new Error("الطابور مزنوق من أكتر من ٣ دقايق. جرّب بعد شوية.");
+        var wait = delays[attempt];
+        setProgress(0, "السيرفر مزنوق — إعادة محاولة بعد " + wait + " ثانية (محاولة " + (attempt + 2) + ")");
+        $("progressWrap").hidden = false;
+        await sleep(wait * 1000);
+        continue;
+      }
+      throw new Error(friendlyError(res.status, body));
+    }
+  }
+
+  /* ---------- poll ---------- */
+  function setProgress(pct, label){
+    $("progressWrap").hidden = false;
+    $("progressFill").style.width = Math.max(2, Math.min(100, pct)) + "%";
+    $("progressPct").textContent = Math.round(pct) + "%";
+    if(label) $("progressLabel").textContent = label;
+  }
+
+  async function pollTask(videoId){
+    var started = Date.now();
+    var limit = 12 * 60 * 1000;
+    while(Date.now() - started < limit){
+      if(state.abort) throw new Error("canceled");
+      var url = API_POLL + "?video_id=" + encodeURIComponent(videoId) + "&model_name=" + MODEL;
+      var res, body = null;
+      try{
+        res = await fetch(url, { headers: { "Authorization": "Bearer " + state.key } });
+        body = await res.json();
+      }catch(e){ body = null; }
+      if(res && res.ok && body){
+        var st = (body.status || "").toLowerCase();
+        var pct = Number(body.progress || 0);
+        if(st === "completed"){
+          if(!body.url) throw new Error("خلص بس مفيش لينك فيديو. جرّب تاني.");
+          return body.url;
+        }
+        if(st === "failed"){
+          var m = body.error ? (body.error.message || JSON.stringify(body.error)) : "من غير تفاصيل";
+          throw new Error("السيرفر فشل في التوليد: " + m);
+        }
+        setProgress(pct, pct > 0 ? "بيتولّد… " + pct + "%" : "في الطابور…");
+      }else if(res && res.status === 401){
+        throw new Error("المفتاح مرفوض وسط الطلب. احفظه تاني.");
+      }
+      await sleep(2500);
+    }
+    throw new Error("خد أكتر من ١٢ دقيقة. جرّب مدة أقصر أو جرّب بعد شوية.");
+  }
+
+  /* ---------- run ---------- */
+  $("go").addEventListener("click", async function(){
+    if(state.busy) return;
+    if(!state.key){ setAlert("حط مفتاح Agnes الأول واحفظه."); return; }
+    var f1 = ($("linkFirst") && $("linkFirst").value.trim()) || slotFirst.data;
+    var f2 = ($("linkLast") && $("linkLast").value.trim()) || slotLast.data;
+    if(!f1 || !f2){ setAlert("لازم صورتين: أول فريم وآخر فريم — رفع أو لينك."); return; }
+    state.busy = true; state.abort = false;
     updateGo();
-  }
-});
-$("cancel").addEventListener("click", function () {
-  state.abort = true;
-  try { if (state.job && state.job.ctrl) state.job.ctrl.abort(); } catch (e) {}
-  $("cancel").hidden = true;
-});
-$("againBtn").addEventListener("click", function () { $("resultCard").hidden = true; window.scrollTo({ top: 0, behavior: "smooth" }); });
+    $("go").innerHTML = '<span class="spin"></span> شغال…';
+    $("cancel").hidden = false;
+    $("resultCard").hidden = false;
+    $("resultVideo").hidden = true;
+    $("resultActions").hidden = true;
+    $("resultHelp").hidden = true;
+    setAlert("");
+    setProgress(3, "بنرفع الصورتين…");
+    try{
+      var vid = await createTask();
+      state.videoId = vid;
+      setProgress(8, "الفيديو في الطابور…");
+      var videoUrl = await pollTask(vid);
+      $("resultVideo").src = videoUrl;
+      $("resultVideo").hidden = false;
+      $("openVideo").href = videoUrl;
+      $("resultActions").hidden = false;
+      $("resultHelp").hidden = false;
+      setProgress(100, "خلص ✓");
+      pushHistory(videoUrl, state.seconds);
+    }catch(err){
+      if(err && err.message === "canceled"){
+        setAlert("اتوقف. لو الفيديو كان اتولّد هتلاقيه في Agnes.", "warn");
+      }else{
+        setAlert((err && err.message) || "حصل خطأ مش متوقع.");
+      }
+      $("progressWrap").hidden = true;
+    }finally{
+      state.busy = false;
+      state.abort = false;
+      $("go").textContent = "ولّد الفيديو";
+      $("cancel").hidden = true;
+      updateGo();
+    }
+  });
+  $("cancel").addEventListener("click", function(){ state.abort = true; $("cancel").hidden = true; });
+  $("againBtn").addEventListener("click", function(){ $("resultCard").hidden = true; window.scrollTo({ top: 0, behavior: "smooth" }); });
 
-slotFirst = makeSlot($("slotFirst"), $("fileFirst"));
-slotLast = makeSlot($("slotLast"), $("fileLast"));
-loadKeys();
-renderHistory();
-setEngine(state.engine, true);
-updateGo();
+  loadKey(); renderHistory(); updateGo();
+})();
 </script>
-
 </body>
 </html>
