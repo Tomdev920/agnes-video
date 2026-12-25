@@ -149,6 +149,12 @@ details.links[open] summary::before{content:"\FF0D "}
 .engine span{display:block;font-size:13px;line-height:20px;color:var(--color-text-muted);margin-top:2px}
 .engine[aria-pressed=true]{border-color:var(--color-accent);background:var(--color-accent-soft)}
 .engine[aria-pressed=true] span{color:var(--color-accent-active)}
+.trline{margin-top:var(--space-3);font-size:13px;line-height:1.7;padding:var(--space-3) var(--space-4);
+  border-radius:var(--radius-sm);background:var(--color-surface-sunken);border:1.5px solid var(--color-border)}
+.trline.bad{border-color:var(--color-error);background:var(--color-error-bg);color:var(--color-error)}
+.trline .dimtxt{opacity:.65}
+.trline .trhead{margin-bottom:4px;color:var(--color-text-secondary);font-size:12.5px}
+.trline .tren{direction:ltr;text-align:left;font-weight:600;font-size:13.5px;line-height:1.55;color:var(--color-text)}
 
 /* alerts */
 .alert{border-radius:var(--radius-md);padding:var(--space-4) var(--space-5);font-size:14px;line-height:24px;
@@ -294,6 +300,7 @@ footer a{color:var(--color-accent);text-decoration:none}
     <p class="hint">اكتب اللي بيحصل بين الصورتين. الإنجليزي بيطلع أدق من العربي مع الموديل ده.</p>
     <label class="field-label" for="prompt">وصف الحركة</label>
     <textarea id="prompt" spellcheck="false" dir="auto">The character stays in the same spot and keeps its size, feet planted on the same line. Natural, continuous motion from the first pose to the last pose, same background, same lighting. Camera completely static: no zoom, no pan, no shake. No extra characters or objects appearing.</textarea>
+    <div class="trline" id="trline" hidden></div>
     <div class="row">
       <div>
         <label class="field-label">المدة</label>
@@ -354,7 +361,7 @@ function ar(n) {
 }
 
 var $ = function (id) { return document.getElementById(id); };
-var state = { engine: "hf", key: "", hfToken: "", seconds: 4, busy: false, abort: false, job: null, blobUrl: null };
+var state = { engine: "hf", key: "", hfToken: "", seconds: 4, busy: false, abort: false, job: null, blobUrl: null, promptSent: null };
 var slotFirst = null, slotLast = null;
 
 /* ---------- engines ---------- */
@@ -623,7 +630,7 @@ function friendlyError(status, body) {
 async function agnesCreateTask() {
   var payload = {
     model: MODEL,
-    prompt: $("prompt").value.trim() || "Natural continuous motion from the first frame to the last frame, static camera.",
+    prompt: state.promptSent || $("prompt").value.trim() || "Natural continuous motion from the first frame to the last frame, static camera.",
     seconds: String(state.seconds),
     mode: "keyframe",
     size: "720P",
@@ -785,7 +792,7 @@ async function runSpace() {
   var f1 = dataUrlToFile(slotFirst.data, "first.jpg");
   var f2 = dataUrlToFile(slotLast.data, "last.jpg");
   var dur = Number(state.seconds) || 4;
-  var prompt = $("prompt").value.trim() || "Natural continuous motion from the first frame to the last frame, static camera.";
+  var prompt = state.promptSent || $("prompt").value.trim() || "Natural continuous motion from the first frame to the last frame, static camera.";
   var call = spec.build(f1, f2, prompt, dur);
 
   var data = [];
@@ -916,6 +923,67 @@ function showResult(playUrl, downloadable) {
   setProgress(100, "خلص ✓");
 }
 
+/* ---------- Arabic prompt: translate to English first ---------- */
+function hasArabic(s) { return /[\u0600-\u06FF]/.test(s); }
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+
+function showTrLine(html, bad) {
+  var el = $("trline");
+  if (!el) return;
+  if (!html) { el.hidden = true; el.innerHTML = ""; el.classList.remove("bad"); return; }
+  el.hidden = false;
+  el.classList.toggle("bad", !!bad);
+  el.innerHTML = html;
+}
+
+function translateToEnglish(text) {
+  var q = encodeURIComponent(text.slice(0, 480));
+  return fetch("https://api.mymemory.translated.net/get?q=" + q + "&langpair=ar|en")
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      var t = d && d.responseData ? d.responseData.translatedText : null;
+      if (d && d.quotaFinished) return viaGoogle(text, "MyMemory خلص حصته النهاردة");
+      if (!t || /MYMEMORY WARNING/i.test(t) || /QUERY LENGTH LIMIT/i.test(t)) return viaGoogle(text, "MyMemory رفض الطلب");
+      return { en: t, via: "MyMemory", err: null };
+    })
+    .catch(function () { return viaGoogle(text, null); });
+}
+
+function viaGoogle(text, why) {
+  var q = encodeURIComponent(text.slice(0, 900));
+  return fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=ar&tl=en&dt=t&q=" + q)
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      var out = "";
+      if (d && d[0] && d[0].length) {
+        for (var i = 0; i < d[0].length; i++) { if (d[0][i] && d[0][i][0]) out += d[0][i][0]; }
+      }
+      if (!out) throw new Error("empty");
+      return { en: out, via: "Google", err: null };
+    })
+    .catch(function () { return { en: null, via: null, err: why || "مفيش مترجم رد" }; });
+}
+
+async function preparePrompt() {
+  state.promptSent = null;
+  var raw = $("prompt").value.trim();
+  if (!hasArabic(raw)) { showTrLine(null); return; }
+  setProgress(2, "بترجم الوصف للإنجليزي…");
+  var tr = await translateToEnglish(raw);
+  if (!tr.en) {
+    showTrLine("الترجمة مشتغلتش (" + esc(tr.err) + ") — الوصف هيتبعت عربي زي ما هو، والنتيجة غالباً هتطلع كلام عشوائي.", true);
+    state.promptSent = raw;
+    return;
+  }
+  showTrLine('<div class="trhead">الوصف اللي اتبعت فعلاً بالإنجليزي <span class="dimtxt">(ترجمة ' + esc(tr.via) + ')</span></div><div class="tren" dir="ltr">' + esc(tr.en) + "</div>");
+  state.promptSent = tr.en;
+}
+
 /* ---------- run ---------- */
 $("go").addEventListener("click", async function () {
   if (state.busy) return;
@@ -934,6 +1002,7 @@ $("go").addEventListener("click", async function () {
   setAlert("");
   setProgress(2, "بيبدأ…");
   try {
+    await preparePrompt();
     if (state.engine === "agnes") await runAgnes();
     else await runSpace();
   } catch (err) {
